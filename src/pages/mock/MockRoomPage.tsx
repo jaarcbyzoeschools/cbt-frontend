@@ -1,0 +1,80 @@
+// ================================================================
+//  CBT SYSTEM — JAMB MOCK EXAM ROOM
+//  File  : src/pages/mock/MockRoomPage.tsx
+//  Route : /mock/exam
+//  One page for all four subjects, one shared timer, one submit.
+// ================================================================
+
+import React, { useCallback, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { AlertCircle, Loader2 } from 'lucide-react';
+import { useMockSession } from '../../hooks/mock/useMockSession';
+import { MockSubmitDialog } from '../../components/mock/MockSubmitDialog';
+import { MockSubmitFailedBanner } from '../../components/mock/MockSubmitFailedBanner';
+import { MockResultScreen } from '../../components/mock/MockResultScreen';
+import { TRAINING_LOBBY_PATH } from '../../utils/participant';
+import { MockRoomHeader } from './MockRoomHeader';
+import { MockRoomBody } from './MockRoomBody';
+
+export default function MockRoomPage(): React.JSX.Element {
+  const navigate = useNavigate();
+  const s = useMockSession();
+  const [confirming, setConfirming] = useState<boolean>(false);
+
+  const { loaded, submit, store } = s;
+  const backToLobby = useCallback((): void => {
+    void navigate(TRAINING_LOBBY_PATH, { replace: true, state: { result: true } });
+  }, [navigate]);
+
+  const doSubmit = useCallback((): void => { setConfirming(false); void submit.submit(); }, [submit]);
+
+  // Time ran out: send what the candidate has, no questions asked.
+  const onExpire = useCallback((): void => { setConfirming(false); void submit.submit(); }, [submit]);
+
+  if (loaded.isLoading) {
+    return (
+      <div className="min-h-screen bg-[#F4FBF6] flex items-center justify-center">
+        <div className="flex items-center gap-3 text-[#3D5347] text-lg"><Loader2 className="animate-spin" /> Loading your mock exam…</div>
+      </div>
+    );
+  }
+
+  if (loaded.alreadyDone !== null || submit.result !== null) {
+    const result = submit.result ?? loaded.alreadyDone;
+    return (
+      <div className="min-h-screen bg-[#F4FBF6] px-4 py-10">
+        {result !== null && <MockResultScreen result={result} onBack={backToLobby} />}
+      </div>
+    );
+  }
+
+  if (loaded.loadError !== null) {
+    return (
+      <div className="min-h-screen bg-[#F4FBF6] flex items-center justify-center px-4">
+        <div className="max-w-md bg-white border border-[#FCA5A5] rounded-2xl p-6 space-y-4 text-center">
+          <AlertCircle size={28} className="text-[#991B1B] mx-auto" />
+          <p className="text-[#991B1B] text-base">{loaded.loadError}</p>
+          <button type="button" onClick={backToLobby}
+            className="px-5 py-2.5 rounded-xl bg-[#4AE17A] text-[#0B1F14] font-bold">Back to lobby</button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-[#F4FBF6]">
+      <MockRoomHeader name={loaded.candidateName} tabSwitches={s.tabSwitches} timeSync={s.clock.timeSync}
+        disabled={submit.isSubmitting} onExpire={onExpire} onSubmit={() => setConfirming(true)} />
+      <main className="max-w-6xl mx-auto px-4 py-5 space-y-4">
+        {submit.failure !== null && (
+          <MockSubmitFailedBanner failure={submit.failure} submitting={submit.isSubmitting} onRetry={doSubmit} />
+        )}
+        <MockRoomBody s={s} />
+      </main>
+      {confirming && (
+        <MockSubmitDialog subjects={loaded.subjects} answered={store.countFor}
+          submitting={submit.isSubmitting} onConfirm={doSubmit} onCancel={() => setConfirming(false)} />
+      )}
+    </div>
+  );
+}

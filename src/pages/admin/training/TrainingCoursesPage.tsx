@@ -30,6 +30,7 @@ import {
 } from 'lucide-react';
 
 import axiosInstance from '../../../api/axiosInstance';
+import { BatchTypeFields, type BatchKind } from './mock/BatchTypeFields';
 import type { TrainingBatch, TrainingCourse } from '../../../types/training';
 import {
   apiError,
@@ -53,7 +54,7 @@ interface BatchesResponse { success: boolean; batches: TrainingBatch[] }
 interface BatchResponse   { success: boolean; batch: TrainingBatch }
 
 type CourseForm = { id: number | null; name: string; description: string };
-type BatchForm  = { courseId: number; name: string; start_date: string; end_date: string; papers_in_order: boolean };
+type BatchForm  = { courseId: number; name: string; start_date: string; end_date: string; papers_in_order: boolean; kind: BatchKind; mock_minutes: string };
 
 
 // ── Batch list inside an expanded course ─────────────────────────
@@ -110,6 +111,7 @@ function BatchList({
                     <p className="text-[#6B8479] text-sm flex flex-wrap items-center gap-x-3 gap-y-1 mt-0.5">
                       {period !== '' && <span className="flex items-center gap-1"><Calendar size={12} />{period}</span>}
                       <span className="flex items-center gap-1"><Users size={12} />{b.candidate_count} candidate{b.candidate_count === 1 ? '' : 's'}</span>
+                      {b.batch_type === 'jamb_mock' && <span className="font-bold text-[#15803D]">JAMB mock</span>}
                       <span className="flex items-center gap-1"><FileText size={12} />{b.paper_count} paper{b.paper_count === 1 ? '' : 's'}{b.active_paper_count > 0 ? ` (${b.active_paper_count} open)` : ''}</span>
                       {b.papers_in_order && <span className="flex items-center gap-1"><ListOrdered size={12} />In order</span>}
                     </p>
@@ -236,6 +238,8 @@ export default function TrainingCoursesPage(): React.JSX.Element {
         start_date     : batchForm.start_date || null,
         end_date       : batchForm.end_date || null,
         papers_in_order: batchForm.papers_in_order,
+        batch_type     : batchForm.kind,
+        ...(batchForm.kind === 'jamb_mock' ? { mock_duration_minutes: Number(batchForm.mock_minutes) } : {}),
       });
       setBatchForm(null);
       setToast({ type: 'success', message: `Batch "${res.data.batch.name}" created.` });
@@ -335,7 +339,7 @@ export default function TrainingCoursesPage(): React.JSX.Element {
                     refreshKey={batchRefresh[c.id] ?? 0}
                     onNewBatch={() => {
                       setFormError(null);
-                      setBatchForm({ courseId: c.id, name: '', start_date: '', end_date: '', papers_in_order: false });
+                      setBatchForm({ courseId: c.id, name: '', start_date: '', end_date: '', papers_in_order: false, kind: 'courses', mock_minutes: '120' });
                       setBatchRefresh((p) => ({ ...p, [c.id]: (p[c.id] ?? 0) + 1 }));
                     }}
                   />
@@ -389,12 +393,15 @@ export default function TrainingCoursesPage(): React.JSX.Element {
                   onChange={(e) => setBatchForm({ ...batchForm, end_date: e.target.value })} />
               </Field>
             </div>
-            <Toggle
+            <BatchTypeFields kind={batchForm.kind} minutes={batchForm.mock_minutes}
+              onKind={(k) => setBatchForm({ ...batchForm, kind: k })}
+              onMinutes={(v) => setBatchForm({ ...batchForm, mock_minutes: v })} />
+            {batchForm.kind === 'courses' && <Toggle
               checked={batchForm.papers_in_order}
               onChange={(v) => setBatchForm({ ...batchForm, papers_in_order: v })}
               label="Papers must be taken in order"
               description="On: Paper 2 opens only after a candidate submits Paper 1 — good for one sitting. Off: you open each paper yourself, e.g. on different days."
-            />
+            />}
             {formError !== null && <p className="text-[#991B1B] text-base flex items-center gap-2"><AlertCircle size={16} />{formError}</p>}
             <div className="flex justify-end gap-3 pt-2">
               <button type="button" className={secondaryBtn} onClick={() => setBatchForm(null)}>Cancel</button>

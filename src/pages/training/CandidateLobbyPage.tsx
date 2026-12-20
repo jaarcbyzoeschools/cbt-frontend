@@ -32,6 +32,7 @@ import {
 import axiosInstance from '../../api/axiosInstance';
 import { useAuth } from '../../context/AuthContext';
 import type { CandidatePaper, MyTrainingResponse } from '../../types/training';
+import MockLobby from '../mock/MockLobby';
 import { apiError, apiErrorFromBlob, downloadFile, formatDate, GradeBadge, ordinal } from '../admin/training/trainingUi';
 
 function StatusChip({ paper }: { paper: CandidatePaper }): React.JSX.Element {
@@ -96,6 +97,9 @@ export default function CandidateLobbyPage(): React.JSX.Element {
       setDownloading(false);
     }
   };
+
+  // JAMB mock candidates have their own lobby (all hooks above have run).
+  if (data?.batch_type === 'jamb_mock') return <MockLobby />;
 
   const c = data?.candidate;
   const period = c ? [formatDate(c.start_date), formatDate(c.end_date)].filter(Boolean).join(' – ') : '';

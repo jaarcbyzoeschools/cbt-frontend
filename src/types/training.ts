@@ -25,6 +25,8 @@ export interface TrainingBatch {
   readonly start_date         : string | null;   // YYYY-MM-DD
   readonly end_date           : string | null;   // YYYY-MM-DD
   readonly papers_in_order    : boolean;
+  readonly batch_type         : 'courses' | 'jamb_mock';
+  readonly mock_duration_minutes: number | null;
   readonly results_released   : boolean;
   readonly results_released_at: string | null;
   readonly created_at         : string;
@@ -53,6 +55,7 @@ export interface TrainingPaper {
   readonly total_questions_to_show: number;
   readonly is_active              : boolean;
   readonly paper_order            : number | null;
+  readonly is_compulsory?         : boolean;
   readonly training_batch_id      : number;
   readonly created_at             : string;
   readonly question_count         : number;
@@ -161,6 +164,7 @@ export interface CandidateSummary {
 
 export interface MyTrainingResponse {
   readonly success: boolean;
+  readonly batch_type?: 'courses' | 'jamb_mock';
   readonly candidate: {
     readonly id                : number;
     readonly full_name         : string;

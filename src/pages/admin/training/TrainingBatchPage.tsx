@@ -42,6 +42,7 @@ import {
 } from 'lucide-react';
 
 import axiosInstance from '../../../api/axiosInstance';
+import { MockBatchPanel } from './mock/MockBatchPanel';
 import type {
   BatchResultsResponse,
   PaperQuestion,
@@ -1133,7 +1134,9 @@ export default function TrainingBatchPage(): React.JSX.Element {
           <h1 className="text-[#0B1F14] text-2xl font-bold tracking-tight">{batch.name}</h1>
           <p className="text-[#6B8479] text-sm flex flex-wrap items-center gap-x-3 gap-y-1 mt-1">
             {period !== '' && <span className="flex items-center gap-1"><Calendar size={13} />{period}</span>}
-            <span className="flex items-center gap-1"><ListOrdered size={13} />{batch.papers_in_order ? 'Papers in order' : 'Papers opened individually'}</span>
+            {batch.batch_type === 'jamb_mock'
+              ? <span className="flex items-center gap-1"><Clock size={13} />JAMB mock · {batch.mock_duration_minutes ?? 120} minutes</span>
+              : <span className="flex items-center gap-1"><ListOrdered size={13} />{batch.papers_in_order ? 'Papers in order' : 'Papers opened individually'}</span>}
             <span className={`flex items-center gap-1 font-semibold ${batch.results_released ? 'text-[#15803D]' : 'text-[#92400E]'}`}>
               {batch.results_released ? <Unlock size={13} /> : <Lock size={13} />}
               {batch.results_released ? 'Results released' : 'Results hidden'}
@@ -1151,6 +1154,10 @@ export default function TrainingBatchPage(): React.JSX.Element {
         </div>
       </div>
 
+      {batch.batch_type === 'jamb_mock' ? (
+        <MockBatchPanel batch={batch} notify={notify} />
+      ) : (
+      <>
       <div className="flex gap-1 border-b border-[#D7F2E0]">
         {tabs.map((t) => (
           <button key={t.key} type="button" onClick={() => setTab(t.key)}
@@ -1174,6 +1181,8 @@ export default function TrainingBatchPage(): React.JSX.Element {
       )}
       {tab === 'results' && (
         <ResultsTab batch={batch} notify={notify} onReleaseChange={() => setReleaseConfirm(true)} />
+      )}
+      </>
       )}
 
       {settings !== null && (

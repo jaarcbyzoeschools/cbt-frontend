@@ -3,6 +3,8 @@ import React from 'react';
 import { ChevronLeft, ChevronRight, Flag } from 'lucide-react';
 import type { AnswerOption, Question } from '../../types/exam';
 import { OPTION_KEYS } from '../../types/exam';
+import { QuestionStem } from '../question/QuestionStem';
+import { OptionBody, optionImage } from '../question/OptionBody';
 
 interface Props {
   readonly question : Question;
@@ -28,7 +30,7 @@ export function QuestionView(p: Props): React.JSX.Element {
         </button>
       </div>
 
-      <p className="text-[#0B1F14] text-lg leading-relaxed whitespace-pre-wrap">{p.question.question_text}</p>
+      <QuestionStem question={p.question} className="text-[#0B1F14] text-lg leading-relaxed" />
 
       <div className="space-y-2">
         {OPTION_KEYS.map(({ key, label }) => {
@@ -39,7 +41,8 @@ export function QuestionView(p: Props): React.JSX.Element {
                 ${on ? 'bg-[#E7FBEE] border-[#4AE17A]' : 'bg-white border-[#D7F2E0] hover:bg-[#F4FBF6]'}`}>
               <span className={`w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0
                 ${on ? 'bg-[#4AE17A] text-[#0B1F14]' : 'bg-[#F4FBF6] text-[#3D5347] border border-[#D7F2E0]'}`}>{label}</span>
-              <span className="text-[#0B1F14] text-base pt-0.5 whitespace-pre-wrap">{p.question[key]}</span>
+              <OptionBody text={p.question[key]} image={optionImage(p.question, label)} label={label}
+                className="text-[#0B1F14] text-base pt-0.5" />
             </button>
           );
         })}

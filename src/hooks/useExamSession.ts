@@ -25,6 +25,9 @@ import { useLocalStorage } from './useLocalStorage';
 
 import type {
   Question,
+  PaperContent,
+  QuestionGroup,
+  QuestionSection,
   AnswerMap,
   AnswerOption,
   StudentAnswer,
@@ -47,6 +50,7 @@ export interface UseExamSessionReturn {
 
   // Question data
   questions          : Question[];
+  paperContent       : PaperContent;   // passages + section instructions
   totalQuestions     : number;
   currentQuestion    : Question | null;
   currentIndex       : number;
@@ -133,6 +137,8 @@ interface QuestionsSuccessResponse {
     total_questions_to_show : number;
   };
   questions: Question[];
+  groups?  : QuestionGroup[];
+  sections?: QuestionSection[];
   // Present in updated backend — may be absent if backend not yet updated
   session? : {
     session_id  : number;
@@ -220,6 +226,7 @@ export function useExamSession({
 
   // ── Core state ───────────────────────────────────────────────
   const [questions,          setQuestions]          = useState<Question[]>([]);
+  const [paperContent,       setPaperContent]       = useState<PaperContent>({ groups: [], sections: [] });
   const [isLoadingQuestions, setIsLoadingQuestions] = useState<boolean>(true);
   const [loadError,          setLoadError]          = useState<string | null>(null);
   const [durationMinutes,    setDurationMinutes]    = useState<number>(0);
@@ -314,6 +321,10 @@ export function useExamSession({
           // shuffled order stored in exam_sessions.question_order.
           // We just use them directly — no client shuffle needed.
           setQuestions(response.data.questions);
+          setPaperContent({
+            groups  : response.data.groups   ?? [],
+            sections: response.data.sections ?? [],
+          });
           setDurationMinutes(response.data.exam.duration_minutes);
           // Start the countdown from the server's figure. Older backends
           // don't send it — fall back to the full duration.
@@ -688,6 +699,7 @@ export function useExamSession({
     isLoadingQuestions,
     loadError,
     questions,
+    paperContent,
     totalQuestions,
     currentQuestion,
     currentIndex,

@@ -4,7 +4,7 @@
 //  Mirrors /api/mock/* (backend controllers/mock/*).
 // ================================================================
 
-import type { AnswerMap, Question } from './exam';
+import type { AnswerMap, Question, QuestionGroup, QuestionSection } from './exam';
 
 // ── Candidate side ──────────────────────────────────────────────
 
@@ -51,6 +51,8 @@ export interface MockRoomSubject {
   readonly is_compulsory  : boolean;
   readonly total_questions: number;
   readonly questions      : Question[];
+  readonly groups?        : QuestionGroup[];     // passages
+  readonly sections?      : QuestionSection[];   // instructions
   readonly saved_answers  : AnswerMap;
 }
 

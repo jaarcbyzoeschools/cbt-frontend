@@ -85,6 +85,38 @@ export interface Question {
   readonly option_b      : string;
   readonly option_c      : string;
   readonly option_d      : string;
+  // Optional extras (passages, sections, pictures). Older backends
+  // don't send them.
+  readonly section_id?     : number | null;
+  readonly group_id?       : number | null;
+  readonly image_url?      : string | null;
+  readonly option_a_image? : string | null;
+  readonly option_b_image? : string | null;
+  readonly option_c_image? : string | null;
+  readonly option_d_image? : string | null;
+}
+
+/** A passage or shared picture several questions belong to. */
+export interface QuestionGroup {
+  readonly id          : number;
+  readonly code        : string;
+  readonly section_id  : number | null;
+  readonly instruction : string | null;
+  readonly passage     : string | null;
+  readonly image_url   : string | null;
+}
+
+/** A named part of a paper with an optional instruction. */
+export interface QuestionSection {
+  readonly id          : number;
+  readonly name        : string;
+  readonly instruction : string | null;
+}
+
+/** Passages and sections that a list of questions refers to. */
+export interface PaperContent {
+  readonly groups  : readonly QuestionGroup[];
+  readonly sections: readonly QuestionSection[];
 }
 
 // Convenience tuple — used when iterating option labels in

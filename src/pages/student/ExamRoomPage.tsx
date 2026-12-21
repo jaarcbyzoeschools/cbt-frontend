@@ -38,6 +38,8 @@ import { QuestionStem }    from '../../components/question/QuestionStem';
 import { OptionBody, optionImage } from '../../components/question/OptionBody';
 import { InstructionBanner, WithPassage } from '../../components/question/PassagePanel';
 import { contextFor, groupRange } from '../../components/question/paperContext';
+import { ShortcutHint } from '../../components/question/ShortcutHint';
+import { useConfirmKeys, useExamShortcuts } from '../../hooks/useExamShortcuts';
 import { useAuth }         from '../../context/AuthContext';
 import type { Question }   from '../../types/exam';
 import { formatCountdown } from '../../utils/timeFormatter';
@@ -201,6 +203,8 @@ function SubmitDialog({
   isSubmitting  : boolean;
 }): React.JSX.Element {
   const unanswered = totalQuestions - answeredCount;
+  // Keyboard: Y submits, N / Esc goes back to the exam.
+  useConfirmKeys(!isSubmitting, onConfirm, onCancel);
 
   return (
     <>
@@ -260,7 +264,7 @@ function SubmitDialog({
               disabled  = {isSubmitting}
               className = "flex-1 py-3 rounded-xl text-base font-semibold text-[#374151] bg-[#F7F8FA] border border-[#D1D9E0] hover:bg-[#F0F2F5] transition-colors disabled:opacity-50"
             >
-              Continue Exam
+              Continue Exam <span className="text-xs font-normal opacity-70">(N)</span>
             </button>
             <button
               type      = "button"
@@ -270,7 +274,7 @@ function SubmitDialog({
             >
               {isSubmitting
                 ? <><Loader2 size={16} className="animate-spin" /> Submitting…</>
-                : <><Send size={16} /> Submit Now</>
+                : <><Send size={16} /> Submit Now <span className="text-xs font-normal opacity-80">(Y)</span></>
               }
             </button>
           </div>
@@ -384,6 +388,18 @@ export default function ExamRoomPage(): React.JSX.Element {
 
   // Passage + instruction for the question on screen.
   const ctx = contextFor(currentQuestion, paperContent);
+
+  // JAMB-style keys: A–D answer, N/P move, F flag, S submit.
+  useExamShortcuts(
+    currentQuestion !== null && !showSubmitDialog && !isSubmitting && !isSubmitted,
+    {
+      onOption: (label) => { if (currentQuestion !== null) selectAnswer(currentQuestion.question_id, label); },
+      onNext  : nextQuestion,
+      onPrev  : prevQuestion,
+      onFlag  : () => { if (currentQuestion !== null) toggleFlag(currentQuestion.question_id); },
+      onSubmit: () => setShowSubmitDialog(true),
+    },
+  );
 
 
   // Always call the newest submitExam (it holds the latest answers),
@@ -756,6 +772,7 @@ export default function ExamRoomPage(): React.JSX.Element {
                 })}
               </div>
               </WithPassage>
+              <div className="mt-6"><ShortcutHint /></div>
             </div>
           ) : (
             <div className="flex-1 flex items-center justify-center">

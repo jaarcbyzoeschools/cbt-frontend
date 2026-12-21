@@ -15,6 +15,7 @@ import { MockResultScreen } from '../../components/mock/MockResultScreen';
 import { TRAINING_LOBBY_PATH } from '../../utils/participant';
 import { MockRoomHeader } from './MockRoomHeader';
 import { MockRoomBody } from './MockRoomBody';
+import { useExamShortcuts } from '../../hooks/useExamShortcuts';
 
 export default function MockRoomPage(): React.JSX.Element {
   const navigate = useNavigate();
@@ -30,6 +31,21 @@ export default function MockRoomPage(): React.JSX.Element {
 
   // Time ran out: send what the candidate has, no questions asked.
   const onExpire = useCallback((): void => { setConfirming(false); void submit.submit(); }, [submit]);
+
+  // JAMB-style keys: A–D answer, N/P move, F flag, 1–4 subject, S submit.
+  const { nav } = s;
+  const question = nav.subject?.questions[nav.questionIdx] ?? null;
+  useExamShortcuts(
+    s.ready && question !== null && !confirming && !submit.isSubmitting,
+    {
+      onOption : (label) => { if (nav.subject && question) store.select(nav.subject.exam_id, question.question_id, label); },
+      onNext   : nav.next,
+      onPrev   : nav.prev,
+      onFlag   : () => { if (question) nav.toggleFlag(question.question_id); },
+      onSubject: nav.goSubject,
+      onSubmit : () => setConfirming(true),
+    },
+  );
 
   if (loaded.isLoading) {
     return (

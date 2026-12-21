@@ -4,6 +4,7 @@ import { QuestionGrid } from '../../components/mock/QuestionGrid';
 import { QuestionView } from '../../components/mock/QuestionView';
 import { SubjectTabs } from '../../components/mock/SubjectTabs';
 import type { MockSession } from '../../hooks/mock/useMockSession';
+import { ShortcutHint } from '../../components/question/ShortcutHint';
 import { InstructionBanner, WithPassage } from '../../components/question/PassagePanel';
 import { contextFor, EMPTY_CONTENT, groupRange } from '../../components/question/paperContext';
 
@@ -33,6 +34,7 @@ export function MockRoomBody({ s }: { readonly s: MockSession }): React.JSX.Elem
             onFlag={() => nav.toggleFlag(question.question_id)}
             onPrev={nav.prev} onNext={nav.next} />
           </WithPassage>
+          <ShortcutHint subjects />
           </div>
           <QuestionGrid questions={subject.questions} answers={subjectAnswers}
             current={nav.questionIdx} flagged={nav.flagged} onGo={nav.goQuestion} />

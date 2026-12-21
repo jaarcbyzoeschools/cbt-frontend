@@ -25,6 +25,7 @@ export function MockSubjectRow({ subject, isOpen, onChanged, onEdit, onDelete }:
         <p className="text-[#0B1F14] text-base font-semibold">
           {subject.title}
           {subject.is_compulsory && <span className="ml-2 text-xs font-bold text-[#15803D] bg-[#E7FBEE] border border-[#86EFAC] rounded-full px-2 py-0.5">Compulsory</span>}
+          {subject.allow_calculator && <span className="ml-2 text-xs font-semibold text-[#075985] bg-[#E0F2FE] border border-[#BAE6FD] rounded-full px-2 py-0.5">Calculator</span>}
         </p>
         <p className="text-[#6B8479] text-sm">Each candidate gets {subject.total_questions_to_show} questions (random from the bank)</p>
       </div>

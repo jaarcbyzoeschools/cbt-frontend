@@ -51,6 +51,7 @@ export interface MockRoomSubject {
   readonly is_compulsory  : boolean;
   readonly total_questions: number;
   readonly questions      : Question[];
+  readonly allow_calculator?: boolean;
   readonly groups?        : QuestionGroup[];     // passages
   readonly sections?      : QuestionSection[];   // instructions
   readonly saved_answers  : AnswerMap;
@@ -96,6 +97,7 @@ export interface MockPoolSubject {
   readonly paper_order            : number | null;
   readonly total_questions_to_show: number;
   readonly question_count         : number;
+  readonly allow_calculator?      : boolean;
 }
 
 export interface MockReadinessPaper extends MockPoolSubject {

@@ -4,6 +4,8 @@ import { AlertCircle, Loader2 } from 'lucide-react';
 import axiosInstance from '../../../../api/axiosInstance';
 import { apiError, Field, inputCls, Modal, primaryBtn, secondaryBtn, Toggle, type Toast } from '../trainingUi';
 
+export const CALC_SUBJECT = /(math|physic|chemi|account|econom|statist)/i;
+
 interface Props {
   readonly batchId       : number;
   readonly hasCompulsory : boolean;
@@ -16,6 +18,9 @@ export function AddSubjectModal({ batchId, hasCompulsory, onClose, onCreated, no
   const [title, setTitle]   = useState<string>('');
   const [count, setCount]   = useState<string>('40');
   const [comp, setComp]     = useState<boolean>(!hasCompulsory);
+  // Calculator: follows the name (Maths, Physics, Chemistry…) until changed by hand.
+  const [calc, setCalc]     = useState<boolean | null>(null);
+  const calcOn = calc ?? CALC_SUBJECT.test(title);
   const [busy, setBusy]     = useState<boolean>(false);
   const [error, setError]   = useState<string | null>(null);
 
@@ -24,7 +29,7 @@ export function AddSubjectModal({ batchId, hasCompulsory, onClose, onCreated, no
     setBusy(true); setError(null);
     try {
       await axiosInstance.post(`/api/mock/batches/${batchId}/subjects`, {
-        title, total_questions_to_show: Number(count), is_compulsory: comp,
+        title, total_questions_to_show: Number(count), is_compulsory: comp, allow_calculator: calcOn,
       });
       await onCreated();
       notify({ type: 'success', message: `"${title}" added. Upload its questions next.` });
@@ -44,6 +49,8 @@ export function AddSubjectModal({ batchId, hasCompulsory, onClose, onCreated, no
         <Toggle checked={comp} onChange={setComp} disabled={hasCompulsory && !comp}
           label="Compulsory subject (English)"
           description="Added automatically to every candidate. Only one subject can be compulsory." />
+        <Toggle checked={calcOn} onChange={setCalc} label="On-screen calculator"
+          description="A basic calculator in the exam room for this subject, like JAMB gives for Mathematics, Physics and Chemistry." />
         {error !== null && <p className="text-[#991B1B] text-base flex items-center gap-2"><AlertCircle size={16} />{error}</p>}
         <div className="flex justify-end gap-3 pt-2">
           <button type="button" className={secondaryBtn} onClick={onClose}>Cancel</button>

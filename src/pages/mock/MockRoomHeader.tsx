@@ -11,6 +11,7 @@ interface Props {
   readonly disabled   : boolean;
   readonly onExpire   : () => void;
   readonly onSubmit   : () => void;
+  readonly calculator?: React.ReactNode;   // button, when the subject allows it
 }
 
 export function MockRoomHeader(p: Props): React.JSX.Element {
@@ -26,6 +27,7 @@ export function MockRoomHeader(p: Props): React.JSX.Element {
             Tab switches: {p.tabSwitches}
           </span>
         )}
+        {p.calculator}
         <MockTimer timeSync={p.timeSync} onExpire={p.onExpire} />
         <button type="button" onClick={p.onSubmit} disabled={p.disabled}
           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0B1F14] text-white font-bold hover:bg-[#143525] disabled:opacity-50">

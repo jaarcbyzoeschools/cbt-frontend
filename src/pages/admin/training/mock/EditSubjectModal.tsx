@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { AlertCircle, Loader2 } from 'lucide-react';
 import axiosInstance from '../../../../api/axiosInstance';
 import type { MockPoolSubject } from '../../../../types/mock';
-import { apiError, Field, inputCls, Modal, primaryBtn, secondaryBtn, type Toast } from '../trainingUi';
+import { apiError, Field, inputCls, Modal, primaryBtn, secondaryBtn, Toggle, type Toast } from '../trainingUi';
 
 interface Props {
   readonly subject : MockPoolSubject;
@@ -16,6 +16,7 @@ interface Props {
 export function EditSubjectModal({ subject, isOpen, notify, onClose, onSaved }: Props): React.JSX.Element {
   const [title, setTitle] = useState<string>(subject.title);
   const [count, setCount] = useState<string>(String(subject.total_questions_to_show));
+  const [calc, setCalc]   = useState<boolean>(subject.allow_calculator === true);
   const [busy, setBusy]   = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -26,7 +27,7 @@ export function EditSubjectModal({ subject, isOpen, notify, onClose, onSaved }: 
     e.preventDefault();
     setBusy(true); setError(null);
     try {
-      await axiosInstance.patch(`/api/mock/subjects/${subject.id}`, { title, total_questions_to_show: n });
+      await axiosInstance.patch(`/api/mock/subjects/${subject.id}`, { title, total_questions_to_show: n, allow_calculator: calc });
       await onSaved();
       notify({ type: 'success', message: `"${title}" saved.` });
       onClose();
@@ -56,6 +57,8 @@ export function EditSubjectModal({ subject, isOpen, notify, onClose, onSaved }: 
             Upload {n - subject.question_count} more question(s) before you can open the mock.
           </p>
         )}
+        <Toggle checked={calc} onChange={setCalc} label="On-screen calculator"
+          description="Show a basic calculator in the exam room for this subject." />
         {error !== null && <p className="text-[#991B1B] text-base flex items-center gap-2"><AlertCircle size={16} />{error}</p>}
         <div className="flex justify-end gap-3 pt-1">
           <button type="button" className={secondaryBtn} onClick={onClose}>Cancel</button>

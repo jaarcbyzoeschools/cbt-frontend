@@ -45,7 +45,7 @@ export function MockBatchPanel({ batch, notify }: Props): React.JSX.Element {
         ))}
       </div>
 
-      {tab === 'subjects' && <MockSubjectsTab batchId={batch.id} pool={d.pool} notify={notify} onChanged={changed} />}
+      {tab === 'subjects' && <MockSubjectsTab batchId={batch.id} pool={d.pool} isOpen={d.readiness?.is_open === true} notify={notify} onChanged={changed} />}
       {tab === 'candidates' && <MockCandidatesTab batchId={batch.id} pool={d.pool} candidates={d.candidates} notify={notify} onChanged={changed} />}
       {tab === 'results' && <MockResultsTab batchId={batch.id} notify={notify} />}
     </div>

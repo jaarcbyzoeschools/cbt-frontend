@@ -2,20 +2,38 @@
 import React, { useState } from 'react';
 import { Plus } from 'lucide-react';
 import type { MockPoolSubject } from '../../../../types/mock';
-import { Modal, primaryBtn, secondaryBtn, type Toast } from '../trainingUi';
+import axiosInstance from '../../../../api/axiosInstance';
+import { apiError, ConfirmDialog, Modal, primaryBtn, secondaryBtn, type Toast } from '../trainingUi';
 import { AddSubjectModal } from './AddSubjectModal';
+import { EditSubjectModal } from './EditSubjectModal';
 import { MockSubjectRow } from './MockSubjectRow';
 
 interface Props {
   readonly batchId  : number;
   readonly pool     : MockPoolSubject[] | null;
+  readonly isOpen   : boolean;
   readonly notify   : (t: Toast) => void;
   readonly onChanged: () => Promise<void>;
 }
 
-export function MockSubjectsTab({ batchId, pool, notify, onChanged }: Props): React.JSX.Element {
+export function MockSubjectsTab({ batchId, pool, isOpen, notify, onChanged }: Props): React.JSX.Element {
   const [adding, setAdding] = useState<boolean>(false);
   const [errors, setErrors] = useState<{ title: string; lines: string[] } | null>(null);
+  const [editing, setEditing]   = useState<MockPoolSubject | null>(null);
+  const [deleting, setDeleting] = useState<MockPoolSubject | null>(null);
+  const [busy, setBusy] = useState<boolean>(false);
+
+  const doDelete = async (): Promise<void> => {
+    if (deleting === null) return;
+    setBusy(true);
+    try {
+      await axiosInstance.delete(`/api/mock/subjects/${deleting.id}`);
+      await onChanged();
+      notify({ type: 'success', message: `"${deleting.title}" deleted.` });
+    } catch (e: unknown) {
+      notify({ type: 'error', message: apiError(e, 'Could not delete the subject.') });
+    } finally { setBusy(false); setDeleting(null); }
+  };
 
   return (
     <div className="space-y-3">
@@ -34,12 +52,22 @@ export function MockSubjectsTab({ batchId, pool, notify, onChanged }: Props): Re
       )}
       {pool?.map((s) => (
         <MockSubjectRow key={s.id} subject={s} notify={notify} onChanged={onChanged}
-          onRowErrors={(title, lines) => setErrors({ title, lines })} />
+          onRowErrors={(title, lines) => setErrors({ title, lines })}
+          onEdit={setEditing} onDelete={setDeleting} />
       ))}
 
       {adding && (
         <AddSubjectModal batchId={batchId} hasCompulsory={pool?.some((s) => s.is_compulsory) === true}
           notify={notify} onClose={() => setAdding(false)} onCreated={onChanged} />
+      )}
+      {editing !== null && (
+        <EditSubjectModal subject={editing} isOpen={isOpen} notify={notify}
+          onClose={() => setEditing(null)} onSaved={onChanged} />
+      )}
+      {deleting !== null && (
+        <ConfirmDialog title={`Delete ${deleting.title}?`}
+          message="The subject and all its uploaded questions are removed. This can't be undone."
+          confirmLabel="Delete subject" isLoading={busy} onConfirm={() => void doDelete()} onCancel={() => setDeleting(null)} />
       )}
       {errors !== null && (
         <Modal title={errors.title} onClose={() => setErrors(null)}>

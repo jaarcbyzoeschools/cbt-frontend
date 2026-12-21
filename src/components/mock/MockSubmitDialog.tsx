@@ -2,6 +2,7 @@
 import React from 'react';
 import { AlertTriangle, Loader2 } from 'lucide-react';
 import type { MockRoomSubject } from '../../types/mock';
+import { useConfirmKeys } from '../../hooks/useExamShortcuts';
 
 interface Props {
   readonly subjects  : readonly MockRoomSubject[];
@@ -13,6 +14,7 @@ interface Props {
 
 export function MockSubmitDialog({ subjects, answered, submitting, onConfirm, onCancel }: Props): React.JSX.Element {
   const unanswered = subjects.reduce((n, s) => n + (s.questions.length - answered(s.exam_id)), 0);
+  useConfirmKeys(!submitting, onConfirm, onCancel);   // Y = submit, N / Esc = back
   return (
     <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
       <div className="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
@@ -39,11 +41,11 @@ export function MockSubmitDialog({ subjects, answered, submitting, onConfirm, on
         <div className="flex gap-3 justify-end pt-1">
           <button type="button" onClick={onCancel} disabled={submitting}
             className="px-4 py-2 rounded-xl border border-[#D7F2E0] text-[#3D5347] font-semibold hover:bg-[#F4FBF6] disabled:opacity-50">
-            Go back
+            Go back <span className="text-xs font-normal opacity-70">(N)</span>
           </button>
           <button type="button" onClick={onConfirm} disabled={submitting}
             className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-[#4AE17A] text-[#0B1F14] font-bold hover:bg-[#22B85C] disabled:opacity-60">
-            {submitting && <Loader2 size={16} className="animate-spin" />} Submit now
+            {submitting && <Loader2 size={16} className="animate-spin" />} Submit now <span className="text-xs font-normal opacity-70">(Y)</span>
           </button>
         </div>
       </div>

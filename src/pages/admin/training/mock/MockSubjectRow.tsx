@@ -1,19 +1,22 @@
 // One subject: question bank size, upload questions, edit, delete.
 import React, { useState } from 'react';
-import { AlertTriangle, CheckCircle2, Pencil, Trash2, Upload } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Pencil, RefreshCw, Trash2, Upload } from 'lucide-react';
 import type { MockPoolSubject } from '../../../../types/mock';
 import { dangerIconBtn, iconBtn, secondaryBtn } from '../trainingUi';
 import { QuestionUploadDialog } from '../QuestionUploadDialog';
+import { ReplaceQuestionsDialog } from './ReplaceQuestionsDialog';
 
 interface Props {
   readonly subject  : MockPoolSubject;
+  readonly isOpen   : boolean;            // mock open to candidates
   readonly onChanged: () => Promise<void>;
   readonly onEdit   : (s: MockPoolSubject) => void;
   readonly onDelete : (s: MockPoolSubject) => void;
 }
 
-export function MockSubjectRow({ subject, onChanged, onEdit, onDelete }: Props): React.JSX.Element {
+export function MockSubjectRow({ subject, isOpen, onChanged, onEdit, onDelete }: Props): React.JSX.Element {
   const [uploading, setUploading] = useState<boolean>(false);
+  const [replacing, setReplacing] = useState<boolean>(false);
   const enough = subject.question_count >= subject.total_questions_to_show;
 
   return (
@@ -32,8 +35,17 @@ export function MockSubjectRow({ subject, onChanged, onEdit, onDelete }: Props):
       <button type="button" className={secondaryBtn} onClick={() => setUploading(true)}>
         <Upload size={16} /> Upload questions
       </button>
+      {subject.question_count > 0 && (
+        <button type="button" className={secondaryBtn} title="Remove these questions and upload a new file" onClick={() => setReplacing(true)}>
+          <RefreshCw size={16} /> Replace
+        </button>
+      )}
       <button type="button" className={iconBtn} title="Edit subject" onClick={() => onEdit(subject)}><Pencil size={16} /></button>
       <button type="button" className={dangerIconBtn} title="Delete subject" onClick={() => onDelete(subject)}><Trash2 size={16} /></button>
+      {replacing && (
+        <ReplaceQuestionsDialog subject={subject} isOpen={isOpen} onClose={() => setReplacing(false)}
+          onCleared={async () => { await onChanged(); setReplacing(false); setUploading(true); }} />
+      )}
       {uploading && (
         <QuestionUploadDialog examId={subject.id} title={subject.title}
           onClose={() => setUploading(false)} onDone={onChanged} />

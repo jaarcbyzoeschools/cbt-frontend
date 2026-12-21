@@ -50,7 +50,7 @@ export function MockSubjectsTab({ batchId, pool, isOpen, notify, onChanged }: Pr
         </div>
       )}
       {pool?.map((s) => (
-        <MockSubjectRow key={s.id} subject={s} onChanged={onChanged}
+        <MockSubjectRow key={s.id} subject={s} isOpen={isOpen} onChanged={onChanged}
           onEdit={setEditing} onDelete={setDeleting} />
       ))}
 

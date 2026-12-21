@@ -178,6 +178,9 @@ export const secondaryBtn =
 export const iconBtn =
   'p-2 rounded-lg text-[#6B8479] hover:text-[#15803D] hover:bg-[#E7FBEE] transition-colors disabled:opacity-40';
 
+export const dangerBtn =
+  'inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-base font-bold text-white bg-[#B91C1C] hover:bg-[#991B1B] transition-colors disabled:opacity-50';
+
 export const dangerIconBtn =
   'p-2 rounded-lg text-[#6B8479] hover:text-[#991B1B] hover:bg-[#FEF2F2] transition-colors disabled:opacity-40';
 

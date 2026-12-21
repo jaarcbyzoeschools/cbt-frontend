@@ -39,6 +39,8 @@ import { OptionBody, optionImage } from '../../components/question/OptionBody';
 import { InstructionBanner, WithPassage } from '../../components/question/PassagePanel';
 import { contextFor, groupRange } from '../../components/question/paperContext';
 import { ShortcutHint } from '../../components/question/ShortcutHint';
+import { Calculator } from '../../components/calculator/Calculator';
+import { CalculatorButton } from '../../components/calculator/CalculatorButton';
 import { useConfirmKeys, useExamShortcuts } from '../../hooks/useExamShortcuts';
 import { useAuth }         from '../../context/AuthContext';
 import type { Question }   from '../../types/exam';
@@ -299,6 +301,7 @@ export default function ExamRoomPage(): React.JSX.Element {
   const examId = parseInt(examIdParam ?? '0', 10);
 
   const [showSubmitDialog,  setShowSubmitDialog]  = useState<boolean>(false);
+  const [calcOpen,          setCalcOpen]          = useState<boolean>(false);
   const [submitErrorBanner, setSubmitErrorBanner] = useState<string | null>(null);
   const [submitErrorKind,   setSubmitErrorKind]   = useState<SubmitErrorKind>('retryable');
   const [showBackWarning,   setShowBackWarning]   = useState<boolean>(false);
@@ -360,6 +363,7 @@ export default function ExamRoomPage(): React.JSX.Element {
   const {
     questions,
     paperContent,
+    allowCalculator,
     currentQuestion,
     currentIndex,
     totalQuestions,
@@ -618,6 +622,7 @@ export default function ExamRoomPage(): React.JSX.Element {
         </div>
 
         <div className="flex items-center gap-1.5 flex-shrink-0">
+          {allowCalculator && <CalculatorButton open={calcOpen} onToggle={() => setCalcOpen(!calcOpen)} />}
           {tabSwitches > 0 ? (
             <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FFFBEB] border border-[#FCD34D]">
               <EyeOff size={14} className="text-[#92400E] flex-shrink-0" />
@@ -638,6 +643,8 @@ export default function ExamRoomPage(): React.JSX.Element {
         </div>
       </header>
 
+
+      {allowCalculator && calcOpen && <Calculator onClose={() => setCalcOpen(false)} />}
 
       {/* ── RECOVERY BANNER ─────────────────────────────────── */}
       {wasRestored && (

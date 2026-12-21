@@ -51,6 +51,7 @@ export interface UseExamSessionReturn {
   // Question data
   questions          : Question[];
   paperContent       : PaperContent;   // passages + section instructions
+  allowCalculator    : boolean;        // show the on-screen calculator
   totalQuestions     : number;
   currentQuestion    : Question | null;
   currentIndex       : number;
@@ -135,6 +136,7 @@ interface QuestionsSuccessResponse {
     title                   : string;
     duration_minutes        : number;
     total_questions_to_show : number;
+    allow_calculator?       : boolean;
   };
   questions: Question[];
   groups?  : QuestionGroup[];
@@ -227,6 +229,7 @@ export function useExamSession({
   // ── Core state ───────────────────────────────────────────────
   const [questions,          setQuestions]          = useState<Question[]>([]);
   const [paperContent,       setPaperContent]       = useState<PaperContent>({ groups: [], sections: [] });
+  const [allowCalculator,    setAllowCalculator]    = useState<boolean>(false);
   const [isLoadingQuestions, setIsLoadingQuestions] = useState<boolean>(true);
   const [loadError,          setLoadError]          = useState<string | null>(null);
   const [durationMinutes,    setDurationMinutes]    = useState<number>(0);
@@ -321,6 +324,7 @@ export function useExamSession({
           // shuffled order stored in exam_sessions.question_order.
           // We just use them directly — no client shuffle needed.
           setQuestions(response.data.questions);
+          setAllowCalculator(response.data.exam.allow_calculator === true);
           setPaperContent({
             groups  : response.data.groups   ?? [],
             sections: response.data.sections ?? [],
@@ -700,6 +704,7 @@ export function useExamSession({
     loadError,
     questions,
     paperContent,
+    allowCalculator,
     totalQuestions,
     currentQuestion,
     currentIndex,

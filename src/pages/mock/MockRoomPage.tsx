@@ -16,11 +16,14 @@ import { TRAINING_LOBBY_PATH } from '../../utils/participant';
 import { MockRoomHeader } from './MockRoomHeader';
 import { MockRoomBody } from './MockRoomBody';
 import { useExamShortcuts } from '../../hooks/useExamShortcuts';
+import { Calculator } from '../../components/calculator/Calculator';
+import { CalculatorButton } from '../../components/calculator/CalculatorButton';
 
 export default function MockRoomPage(): React.JSX.Element {
   const navigate = useNavigate();
   const s = useMockSession();
   const [confirming, setConfirming] = useState<boolean>(false);
+  const [calcOpen, setCalcOpen] = useState<boolean>(false);
 
   const { loaded, submit, store } = s;
   const backToLobby = useCallback((): void => {
@@ -35,6 +38,7 @@ export default function MockRoomPage(): React.JSX.Element {
   // JAMB-style keys: A–D answer, N/P move, F flag, 1–4 subject, S submit.
   const { nav } = s;
   const question = nav.subject?.questions[nav.questionIdx] ?? null;
+  const calcAllowed = nav.subject?.allow_calculator === true;
   useExamShortcuts(
     s.ready && question !== null && !confirming && !submit.isSubmitting,
     {
@@ -80,7 +84,9 @@ export default function MockRoomPage(): React.JSX.Element {
   return (
     <div className="min-h-screen bg-[#F4FBF6]">
       <MockRoomHeader name={loaded.candidateName} tabSwitches={s.tabSwitches} timeSync={s.clock.timeSync}
-        disabled={submit.isSubmitting} onExpire={onExpire} onSubmit={() => setConfirming(true)} />
+        disabled={submit.isSubmitting} onExpire={onExpire} onSubmit={() => setConfirming(true)}
+        calculator={calcAllowed ? <CalculatorButton open={calcOpen} onToggle={() => setCalcOpen(!calcOpen)} /> : null} />
+      {calcAllowed && calcOpen && <Calculator onClose={() => setCalcOpen(false)} />}
       <main className="max-w-6xl mx-auto px-4 py-5 space-y-4">
         {submit.failure !== null && (
           <MockSubmitFailedBanner failure={submit.failure} submitting={submit.isSubmitting} onRetry={doSubmit} />

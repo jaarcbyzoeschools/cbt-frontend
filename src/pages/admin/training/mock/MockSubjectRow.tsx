@@ -1,9 +1,9 @@
 // One subject: question bank size, upload questions.
 import React, { useRef, useState } from 'react';
-import { AlertTriangle, CheckCircle2, Loader2, Upload } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Loader2, Pencil, Trash2, Upload } from 'lucide-react';
 import axiosInstance from '../../../../api/axiosInstance';
 import type { MockPoolSubject } from '../../../../types/mock';
-import { apiError, secondaryBtn, type Toast } from '../trainingUi';
+import { apiError, dangerIconBtn, iconBtn, secondaryBtn, type Toast } from '../trainingUi';
 
 interface UploadResponse {
   inserted_count: number;
@@ -16,9 +16,11 @@ interface Props {
   readonly notify   : (t: Toast) => void;
   readonly onChanged: () => Promise<void>;
   readonly onRowErrors: (title: string, lines: string[]) => void;
+  readonly onEdit     : (s: MockPoolSubject) => void;
+  readonly onDelete   : (s: MockPoolSubject) => void;
 }
 
-export function MockSubjectRow({ subject, notify, onChanged, onRowErrors }: Props): React.JSX.Element {
+export function MockSubjectRow({ subject, notify, onChanged, onRowErrors, onEdit, onDelete }: Props): React.JSX.Element {
   const input = useRef<HTMLInputElement | null>(null);
   const [busy, setBusy] = useState<boolean>(false);
   const enough = subject.question_count >= subject.total_questions_to_show;
@@ -63,6 +65,8 @@ export function MockSubjectRow({ subject, notify, onChanged, onRowErrors }: Prop
       <button type="button" className={secondaryBtn} disabled={busy} onClick={() => input.current?.click()}>
         {busy ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />} Upload questions
       </button>
+      <button type="button" className={iconBtn} title="Edit subject" onClick={() => onEdit(subject)}><Pencil size={16} /></button>
+      <button type="button" className={dangerIconBtn} title="Delete subject" onClick={() => onDelete(subject)}><Trash2 size={16} /></button>
     </div>
   );
 }

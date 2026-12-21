@@ -43,6 +43,9 @@ import {
   Lock,
 }                        from 'lucide-react';
 
+import { describeProblems, uploadQuestionBank, type QuestionBankUploadResult, type UploadStage } from '../../api/questionBankUpload';
+import { QuestionPicturesPicker } from '../../components/question/QuestionPicturesPicker';
+import { UploadStageText } from '../../components/question/UploadStageText';
 import axiosInstance               from '../../api/axiosInstance';
 import { useAuth }                 from '../../context/AuthContext';
 import { useCurriculumConstraint } from '../../hooks/useCurriculumConstraint';
@@ -961,7 +964,9 @@ function QuestionBankPanel({
   const [manualToast,  setManualToast]  = useState<Toast | null>(null);
   const [uploadFile,   setUploadFile]   = useState<File | null>(null);
   const [isUploading,  setIsUploading]  = useState<boolean>(false);
-  const [uploadResult, setUploadResult] = useState<BulkQuestionResponse | null>(null);
+  const [uploadResult, setUploadResult] = useState<QuestionBankUploadResult | null>(null);
+  const [uploadPictures, setUploadPictures] = useState<File[]>([]);
+  const [uploadStage,  setUploadStage]  = useState<UploadStage | null>(null);
   const [isDragOver,   setIsDragOver]   = useState<boolean>(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -1013,24 +1018,23 @@ function QuestionBankPanel({
     setIsUploading(true);
     setUploadResult(null);
     try {
-      const fd = new FormData();
-      fd.append('file', uploadFile);
-      const res = await axiosInstance.post<BulkQuestionResponse>(
-        `/api/upload/questions?exam_id=${exam.exam_id}`, fd,
-        { headers: { 'Content-Type': 'multipart/form-data' } }
-      );
-      setUploadResult(res.data);
-      if (res.data.inserted_count > 0) onQuestionAdded(exam.exam_id);
+      // Excel + any pictures it names (shrunk in the browser first).
+      const res = await uploadQuestionBank(exam.exam_id, uploadFile, uploadPictures, setUploadStage);
+      setUploadResult(res);
+      if (res.inserted_count > 0) { onQuestionAdded(exam.exam_id); setUploadPictures([]); }
     } catch (thrown: unknown) {
       if (thrown !== null && typeof thrown === 'object' && 'response' in thrown) {
-        const err = thrown as { response?: { data?: { message?: string } } };
+        const err = thrown as { response?: { data?: Partial<QuestionBankUploadResult> } };
+        const d = err.response?.data;
         setUploadResult({
-          success: false, message: err.response?.data?.message ?? 'Upload failed.',
-          inserted_count: 0, error_count: 0, row_errors: [],
+          success: false, message: d?.message ?? 'Upload failed.',
+          inserted_count: 0, error_count: d?.error_count ?? 0, row_errors: d?.row_errors ?? [],
+          image_errors: d?.image_errors,
         });
       }
     } finally {
       setIsUploading(false);
+      setUploadStage(null);
     }
   };
 
@@ -1173,7 +1177,7 @@ function QuestionBankPanel({
             <div className="flex items-center gap-2">
               <FileSpreadsheet size={16} className="text-[#15803D]" />
               <p className="text-[#3D5347] text-sm font-semibold">
-                Columns: Question Text · Option A–D · Correct Answer
+                Columns: Question Text · Option A–D · Correct Answer (optional: Section, Group, Image)
               </p>
             </div>
             <a
@@ -1233,6 +1237,9 @@ function QuestionBankPanel({
             )}
           </div>
 
+          <QuestionPicturesPicker pictures={uploadPictures} onPictures={setUploadPictures} disabled={isUploading} />
+          <UploadStageText stage={uploadStage} />
+
           {uploadFile !== null && (
             <div className="flex items-center justify-between">
               <button
@@ -1264,11 +1271,9 @@ function QuestionBankPanel({
                 : 'bg-[#FEF2F2] border-[#FCA5A5] text-[#991B1B]',
             ].join(' ')}>
               <p className="font-semibold">{uploadResult.message}</p>
-              {uploadResult.row_errors.length > 0 && (
-                <ul className="mt-2 space-y-1 text-sm">
-                  {uploadResult.row_errors.slice(0, 5).map((err) => (
-                    <li key={err.row}>Row {err.row}: {err.errors[0]}</li>
-                  ))}
+              {describeProblems(uploadResult).length > 0 && (
+                <ul className="mt-2 space-y-1 text-sm max-h-48 overflow-y-auto">
+                  {describeProblems(uploadResult).map((line) => <li key={line}>{line}</li>)}
                 </ul>
               )}
             </div>

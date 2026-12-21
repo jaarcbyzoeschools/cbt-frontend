@@ -34,6 +34,10 @@ import {
 }                        from 'lucide-react';
 
 import { useExamSession }  from '../../hooks/useExamSession';
+import { QuestionStem }    from '../../components/question/QuestionStem';
+import { OptionBody, optionImage } from '../../components/question/OptionBody';
+import { InstructionBanner, WithPassage } from '../../components/question/PassagePanel';
+import { contextFor, groupRange } from '../../components/question/paperContext';
 import { useAuth }         from '../../context/AuthContext';
 import type { Question }   from '../../types/exam';
 import { formatCountdown } from '../../utils/timeFormatter';
@@ -351,6 +355,7 @@ export default function ExamRoomPage(): React.JSX.Element {
 
   const {
     questions,
+    paperContent,
     currentQuestion,
     currentIndex,
     totalQuestions,
@@ -376,6 +381,9 @@ export default function ExamRoomPage(): React.JSX.Element {
     currentQuestion !== null
       ? answers[String(currentQuestion.question_id)]
       : undefined;
+
+  // Passage + instruction for the question on screen.
+  const ctx = contextFor(currentQuestion, paperContent);
 
 
   // Always call the newest submitExam (it holds the latest answers),
@@ -667,7 +675,7 @@ export default function ExamRoomPage(): React.JSX.Element {
         {/* ── LEFT: QUESTION CANVAS ────────────────────────── */}
         <div className="flex-1 flex flex-col overflow-y-auto">
           {currentQuestion !== null ? (
-            <div className="flex-1 p-4 lg:p-6 max-w-2xl w-full mx-auto">
+            <div className={`flex-1 p-4 lg:p-6 w-full mx-auto ${ctx.group?.passage || ctx.group?.image_url ? 'max-w-6xl' : 'max-w-2xl'}`}>
 
               {/* Index + flag */}
               <div className="flex items-center justify-between mb-5">
@@ -700,11 +708,15 @@ export default function ExamRoomPage(): React.JSX.Element {
                 />
               </div>
 
+              {/* Section instruction, then the passage beside the question */}
+              <div className="mb-4">
+                <InstructionBanner ctx={ctx} range={groupRange(questions, currentIndex)} />
+              </div>
+              <WithPassage ctx={ctx}>
               {/* Question stem */}
               <div className="bg-white border-2 border-[#D1D9E0] rounded-2xl p-6 mb-5 shadow-sm">
-                <p className="text-[#0F172A] text-lg leading-relaxed font-medium">
-                  {currentQuestion.question_text}
-                </p>
+                <QuestionStem question={currentQuestion}
+                  className="text-[#0F172A] text-lg leading-relaxed font-medium" />
               </div>
 
               {/* Options */}
@@ -734,16 +746,16 @@ export default function ExamRoomPage(): React.JSX.Element {
                       ].join(' ')}>
                         {label}
                       </div>
-                      <span className={[
-                        'text-base leading-relaxed pt-1',
-                        isSelected ? 'text-[#1D4ED8] font-semibold' : 'text-[#374151]',
-                      ].join(' ')}>
-                        {optionText}
-                      </span>
+                      <OptionBody text={optionText} image={optionImage(currentQuestion, label)} label={label}
+                        className={[
+                          'text-base leading-relaxed pt-1',
+                          isSelected ? 'text-[#1D4ED8] font-semibold' : 'text-[#374151]',
+                        ].join(' ')} />
                     </button>
                   );
                 })}
               </div>
+              </WithPassage>
             </div>
           ) : (
             <div className="flex-1 flex items-center justify-center">

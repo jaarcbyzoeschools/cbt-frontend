@@ -43,6 +43,7 @@ import {
 
 import axiosInstance from '../../../api/axiosInstance';
 import { MockBatchPanel } from './mock/MockBatchPanel';
+import { QuestionUploadDialog } from './QuestionUploadDialog';
 import type {
   BatchResultsResponse,
   PaperQuestion,
@@ -79,10 +80,6 @@ interface PaperResponse      { success: boolean; paper: TrainingPaper }
 interface CandidatesResponse { success: boolean; candidates: TrainingCandidate[] }
 interface CandidateResponse  { success: boolean; candidate: TrainingCandidate }
 interface QuestionsResponse  { success: boolean; questions: PaperQuestion[] }
-interface UploadQuestionsResponse {
-  success: boolean; message: string; inserted_count: number; error_count: number;
-  row_errors?: { row?: number; errors?: string[] }[];
-}
 interface UploadCandidatesResponse { success: boolean; created_count: number }
 interface UploadCandidatesError { row: number; errors: string[] }
 
@@ -112,8 +109,7 @@ function PapersTab({
   const [copyOpen,  setCopyOpen]  = useState<boolean>(false);
   const [siblings,  setSiblings]  = useState<TrainingBatch[] | null>(null);
   const [copyFrom,  setCopyFrom]  = useState<string>('');
-  const [uploadErrors, setUploadErrors] = useState<{ title: string; lines: string[] } | null>(null);
-  const fileInputs = useRef<Record<number, HTMLInputElement | null>>({});
+  const [uploadPaper, setUploadPaper] = useState<TrainingPaper | null>(null);
 
   const openNew = (): void => {
     setFormError(null);
@@ -160,32 +156,6 @@ function PapersTab({
       notify({ type: 'error', message: apiError(err, 'Failed to update paper.') });
     } finally {
       setBusy(null);
-    }
-  };
-
-  const uploadQuestions = async (p: TrainingPaper, file: File): Promise<void> => {
-    setBusy(p.id);
-    const fd = new FormData();
-    fd.append('file', file);
-    try {
-      const res = await axiosInstance.post<UploadQuestionsResponse>(
-        `/api/upload/questions?exam_id=${p.id}`, fd,
-        { headers: { 'Content-Type': 'multipart/form-data' } }
-      );
-      await reload();
-      notify({ type: 'success', message: `${res.data.inserted_count} question(s) added to "${p.title}".` });
-      if (res.data.error_count > 0 && Array.isArray(res.data.row_errors)) {
-        setUploadErrors({
-          title: `${res.data.error_count} row(s) were skipped`,
-          lines: res.data.row_errors.map((r) => `Row ${r.row ?? '?'}: ${(r.errors ?? []).join('; ')}`),
-        });
-      }
-    } catch (err: unknown) {
-      notify({ type: 'error', message: apiError(err, 'Upload failed.') });
-    } finally {
-      setBusy(null);
-      const input = fileInputs.current[p.id];
-      if (input) input.value = '';
     }
   };
 
@@ -324,11 +294,8 @@ function PapersTab({
                   )}
                 </div>
                 <div className="flex items-center gap-1 flex-shrink-0">
-                  <input type="file" accept=".xlsx,.xls,.csv" className="hidden"
-                    ref={(el) => { fileInputs.current[p.id] = el; }}
-                    onChange={(e) => { const f = e.target.files?.[0]; if (f) void uploadQuestions(p, f); }} />
-                  <button type="button" className={iconBtn} title="Upload questions (Excel)" disabled={isBusy}
-                    onClick={() => fileInputs.current[p.id]?.click()}>
+                  <button type="button" className={iconBtn} title="Upload questions (Excel + pictures)" disabled={isBusy}
+                    onClick={() => setUploadPaper(p)}>
                     {isBusy ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />}
                   </button>
                   <button type="button" className={iconBtn} title="View questions" onClick={() => void showQuestions(p)}>
@@ -457,12 +424,9 @@ function PapersTab({
         </Modal>
       )}
 
-      {uploadErrors !== null && (
-        <Modal title={uploadErrors.title} onClose={() => setUploadErrors(null)}>
-          <ul className="space-y-1.5 text-[#991B1B] text-sm">
-            {uploadErrors.lines.map((l) => <li key={l}>{l}</li>)}
-          </ul>
-        </Modal>
+      {uploadPaper !== null && (
+        <QuestionUploadDialog examId={uploadPaper.id} title={uploadPaper.title}
+          onClose={() => setUploadPaper(null)} onDone={reload} />
       )}
 
       {deleteTarget !== null && (

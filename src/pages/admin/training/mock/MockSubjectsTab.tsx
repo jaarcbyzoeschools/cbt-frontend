@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { Plus } from 'lucide-react';
 import type { MockPoolSubject } from '../../../../types/mock';
 import axiosInstance from '../../../../api/axiosInstance';
-import { apiError, ConfirmDialog, Modal, primaryBtn, secondaryBtn, type Toast } from '../trainingUi';
+import { apiError, ConfirmDialog, primaryBtn, type Toast } from '../trainingUi';
 import { AddSubjectModal } from './AddSubjectModal';
 import { EditSubjectModal } from './EditSubjectModal';
 import { MockSubjectRow } from './MockSubjectRow';
@@ -18,7 +18,6 @@ interface Props {
 
 export function MockSubjectsTab({ batchId, pool, isOpen, notify, onChanged }: Props): React.JSX.Element {
   const [adding, setAdding] = useState<boolean>(false);
-  const [errors, setErrors] = useState<{ title: string; lines: string[] } | null>(null);
   const [editing, setEditing]   = useState<MockPoolSubject | null>(null);
   const [deleting, setDeleting] = useState<MockPoolSubject | null>(null);
   const [busy, setBusy] = useState<boolean>(false);
@@ -51,8 +50,7 @@ export function MockSubjectsTab({ batchId, pool, isOpen, notify, onChanged }: Pr
         </div>
       )}
       {pool?.map((s) => (
-        <MockSubjectRow key={s.id} subject={s} notify={notify} onChanged={onChanged}
-          onRowErrors={(title, lines) => setErrors({ title, lines })}
+        <MockSubjectRow key={s.id} subject={s} onChanged={onChanged}
           onEdit={setEditing} onDelete={setDeleting} />
       ))}
 
@@ -68,14 +66,6 @@ export function MockSubjectsTab({ batchId, pool, isOpen, notify, onChanged }: Pr
         <ConfirmDialog title={`Delete ${deleting.title}?`}
           message="The subject and all its uploaded questions are removed. This can't be undone."
           confirmLabel="Delete subject" isLoading={busy} onConfirm={() => void doDelete()} onCancel={() => setDeleting(null)} />
-      )}
-      {errors !== null && (
-        <Modal title={errors.title} onClose={() => setErrors(null)}>
-          <ul className="space-y-1 text-base text-[#3D5347] max-h-72 overflow-y-auto">
-            {errors.lines.map((l) => <li key={l}>{l}</li>)}
-          </ul>
-          <div className="flex justify-end pt-4"><button type="button" className={secondaryBtn} onClick={() => setErrors(null)}>Close</button></div>
-        </Modal>
       )}
     </div>
   );

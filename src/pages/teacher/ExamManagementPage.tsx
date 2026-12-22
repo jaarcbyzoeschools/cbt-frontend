@@ -48,6 +48,7 @@ import { describeProblems, uploadQuestionBank, type QuestionBankUploadResult, ty
 import { QuestionPicturesPicker } from '../../components/question/QuestionPicturesPicker';
 import { UploadStageText } from '../../components/question/UploadStageText';
 import { ExamMonitorModal } from '../../components/integrity/ExamMonitorModal';
+import { closedMessage } from '../../components/resets/stillWriting';
 import axiosInstance               from '../../api/axiosInstance';
 import { useAuth }                 from '../../context/AuthContext';
 import { useCurriculumConstraint } from '../../hooks/useCurriculumConstraint';
@@ -108,7 +109,7 @@ interface ClassListResponse   { success: boolean; classes: ClassLevel[] }
 interface DeptListResponse    { success: boolean; departments: Department[] }
 interface SubjectListResponse { success: boolean; subjects: Subject[] }
 interface MySubjectsResponse  { success: boolean; subjects: TeacherSubjectAssignment[] }
-interface ToggleResponse      { success: boolean; exam: { id: number; is_active: boolean } }
+interface ToggleResponse      { success: boolean; still_writing?: number; exam: { id: number; is_active: boolean } }
 interface DeleteResponse      { success: boolean; message: string }
 interface ActivePeriodResponse {
   success       : boolean;
@@ -1383,7 +1384,9 @@ export default function ExamManagementPage(): React.JSX.Element {
         setExams((prev) => prev.map((e) =>
           e.exam_id === exam.exam_id ? { ...e, is_active: res.data.exam.is_active } : e
         ));
-        setToast({ type: 'success', message: `"${exam.exam_title}" is now ${res.data.exam.is_active ? 'LIVE' : 'inactive'}.` });
+        setToast({ type: 'success', message: res.data.exam.is_active
+          ? `"${exam.exam_title}" is now LIVE.`
+          : closedMessage(`"${exam.exam_title}"`, res.data.still_writing) });
       }
     } catch (thrown: unknown) {
       if (thrown !== null && typeof thrown === 'object' && 'response' in thrown) {

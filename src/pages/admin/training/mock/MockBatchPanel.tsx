@@ -38,7 +38,9 @@ export function MockBatchPanel({ batch, notify }: Props): React.JSX.Element {
 
       <div className="flex gap-1 border-b border-[#D7F2E0]">
         {tabs.map((t) => (
-          <button key={t.key} type="button" onClick={() => setTab(t.key)}
+          <button key={t.key} type="button"
+            // Fresh statuses each time (Writing / Locked / Submitted change during the exam).
+            onClick={() => { setTab(t.key); if (t.key === 'candidates') void d.reloadCandidates(); }}
             className={`px-4 py-2.5 -mb-px border-b-2 text-base font-semibold transition-colors
               ${tab === t.key ? 'border-[#4AE17A] text-[#0B1F14]' : 'border-transparent text-[#6B8479] hover:text-[#15803D]'}`}>
             {t.label}

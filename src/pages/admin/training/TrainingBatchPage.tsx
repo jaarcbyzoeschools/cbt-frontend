@@ -72,6 +72,9 @@ import {
   ToastNotification,
   Toggle,
 } from './trainingUi';
+import { RetakePaperModal } from './RetakePaperModal';
+import { RetakeBadge } from '../../../components/resets/RetakeBadge';
+import { closedMessage } from '../../../components/resets/stillWriting';
 
 type Tab = 'papers' | 'candidates' | 'results';
 
@@ -152,9 +155,9 @@ function PapersTab({
   const toggleOpen = async (p: TrainingPaper): Promise<void> => {
     setBusy(p.id);
     try {
-      await axiosInstance.post(`/api/training/papers/${p.id}/toggle`, { is_active: !p.is_active });
+      const res = await axiosInstance.post<{ still_writing?: number }>(`/api/training/papers/${p.id}/toggle`, { is_active: !p.is_active });
       await reload();
-      notify({ type: 'success', message: p.is_active ? `"${p.title}" closed.` : `"${p.title}" is now open to candidates.` });
+      notify({ type: 'success', message: p.is_active ? closedMessage(`"${p.title}"`, res.data.still_writing) : `"${p.title}" is now open to candidates.` });
     } catch (err: unknown) {
       notify({ type: 'error', message: apiError(err, 'Failed to update paper.') });
     } finally {
@@ -482,7 +485,6 @@ function CandidatesTab({
   const [search,    setSearch]    = useState<string>('');
   const [deleteTarget, setDeleteTarget] = useState<TrainingCandidate | null>(null);
   const [resetTarget,  setResetTarget]  = useState<TrainingCandidate | null>(null);
-  const [resetPaper,   setResetPaper]   = useState<string>('');
   const [uploadErrors, setUploadErrors] = useState<UploadCandidatesError[] | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -566,29 +568,6 @@ function CandidatesTab({
     } catch (err: unknown) {
       notify({ type: 'error', message: apiError(err, 'Failed to remove candidate.') });
       setDeleteTarget(null);
-    } finally {
-      setBusy(null);
-    }
-  };
-
-  const doReset = async (): Promise<void> => {
-    if (resetTarget === null || resetPaper === '') return;
-    setBusy('reset');
-    try {
-      const res = await axiosInstance.delete<{ removed_results: number; removed_sessions: number }>(
-        `/api/training/candidates/${resetTarget.id}/papers/${resetPaper}`
-      );
-      const paper = papers?.find((p) => String(p.id) === resetPaper);
-      notify({
-        type: 'success',
-        message: res.data.removed_results + res.data.removed_sessions > 0
-          ? `${resetTarget.full_name} can now retake "${paper?.title ?? 'the paper'}".`
-          : `${resetTarget.full_name} had not started that paper — nothing to reset.`,
-      });
-      setResetTarget(null);
-      await reload();
-    } catch (err: unknown) {
-      notify({ type: 'error', message: apiError(err, 'Failed to reset paper.') });
     } finally {
       setBusy(null);
     }
@@ -694,7 +673,7 @@ function CandidatesTab({
                         {busy === `st${c.id}` ? <Loader2 size={16} className="animate-spin" /> : <Award size={16} />}
                       </button>
                       <button type="button" className={iconBtn} title="Let them retake a paper"
-                        onClick={() => { setResetTarget(c); setResetPaper(''); }}>
+                        onClick={() => setResetTarget(c)}>
                         <RotateCcw size={16} />
                       </button>
                       <button type="button" className={iconBtn} title="Edit"
@@ -745,27 +724,8 @@ function CandidatesTab({
       )}
 
       {resetTarget !== null && (
-        <Modal title={`Retake a paper — ${resetTarget.full_name}`} onClose={() => setResetTarget(null)}>
-          <div className="space-y-4">
-            <p className="text-[#3D5347] text-base">
-              Use this if something went wrong (power cut, wrong person sat it). Their attempt and score for the chosen paper are
-              deleted so they can sit it again.
-            </p>
-            <Field label="Paper">
-              <select className={inputCls} value={resetPaper} onChange={(e) => setResetPaper(e.target.value)}>
-                <option value="">Choose a paper…</option>
-                {(papers ?? []).map((p) => <option key={p.id} value={String(p.id)}>{p.title}</option>)}
-              </select>
-            </Field>
-            <div className="flex justify-end gap-3">
-              <button type="button" className={secondaryBtn} onClick={() => setResetTarget(null)}>Cancel</button>
-              <button type="button" disabled={resetPaper === '' || busy === 'reset'} onClick={() => void doReset()}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-base font-semibold text-white bg-[#DC2626] hover:bg-[#B91C1C] disabled:opacity-50">
-                {busy === 'reset' && <Loader2 size={16} className="animate-spin" />} Reset Paper
-              </button>
-            </div>
-          </div>
-        </Modal>
+        <RetakePaperModal candidate={resetTarget} papers={papers ?? []} notify={notify}
+          onClose={() => setResetTarget(null)} onDone={reload} />
       )}
 
       {uploadErrors !== null && (
@@ -931,6 +891,7 @@ function ResultsTab({
                           {c.submitted_late === true && (
                             <span title="Time ran out before submit — autosaved answers were graded" className="text-[#92400E]"><Clock size={13} /></span>
                           )}
+                          <RetakeBadge attempts={r.previous_attempts ?? []} examId={c.exam_id} />
                         </div>
                       ) : (
                         <span className="text-[#991B1B] text-sm font-semibold">Absent</span>
@@ -1134,7 +1095,9 @@ export default function TrainingBatchPage(): React.JSX.Element {
       <>
       <div className="flex gap-1 border-b border-[#D7F2E0]">
         {tabs.map((t) => (
-          <button key={t.key} type="button" onClick={() => setTab(t.key)}
+          <button key={t.key} type="button"
+            // Fresh paper states each time (they change during the exam).
+            onClick={() => { setTab(t.key); if (t.key === 'candidates') void loadCandidates(); }}
             className={[
               'px-4 py-2.5 -mb-px border-b-2 text-base font-semibold transition-colors',
               tab === t.key ? 'border-[#4AE17A] text-[#0B1F14]' : 'border-transparent text-[#6B8479] hover:text-[#15803D]',

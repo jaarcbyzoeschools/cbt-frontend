@@ -1,15 +1,15 @@
 // Candidates tab: add one, upload many, edit subjects, reset a sitting.
 import React, { useMemo, useState } from 'react';
 import { Download, Search, UserPlus } from 'lucide-react';
-import axiosInstance from '../../../../api/axiosInstance';
 import type { MockAdminCandidate, MockPoolSubject } from '../../../../types/mock';
 import {
-  apiError, apiErrorFromBlob, ConfirmDialog, downloadFile, inputCls, primaryBtn, secondaryBtn, type Toast,
+  apiErrorFromBlob, downloadFile, inputCls, primaryBtn, secondaryBtn, type Toast,
 } from '../trainingUi';
 import { AddMockCandidateModal } from './AddMockCandidateModal';
 import { CandidateSubjectsModal } from './CandidateSubjectsModal';
 import { MockCandidateTable } from './MockCandidateTable';
 import { MockCandidateUpload } from './MockCandidateUpload';
+import { ResetSittingDialog } from './ResetSittingDialog';
 
 interface Props {
   readonly batchId   : number;
@@ -24,25 +24,12 @@ export function MockCandidatesTab({ batchId, pool, candidates, notify, onChanged
   const [adding, setAdding]   = useState<boolean>(false);
   const [editing, setEditing] = useState<MockAdminCandidate | null>(null);
   const [resetting, setResetting] = useState<MockAdminCandidate | null>(null);
-  const [busy, setBusy] = useState<boolean>(false);
 
   const shown = useMemo((): MockAdminCandidate[] => {
     const q = search.trim().toLowerCase();
     const all = candidates ?? [];
     return q === '' ? all : all.filter((c) => c.full_name.toLowerCase().includes(q) || c.login_pin.toLowerCase().includes(q));
   }, [candidates, search]);
-
-  const doReset = async (): Promise<void> => {
-    if (resetting === null) return;
-    setBusy(true);
-    try {
-      await axiosInstance.delete(`/api/mock/candidates/${resetting.id}/sitting`);
-      await onChanged();
-      notify({ type: 'success', message: `${resetting.full_name} can start the mock again.` });
-    } catch (e: unknown) {
-      notify({ type: 'error', message: apiError(e, 'Could not reset the sitting.') });
-    } finally { setBusy(false); setResetting(null); }
-  };
 
   const exportPins = async (): Promise<void> => {
     try { await downloadFile(`/api/training/batches/${batchId}/candidates/export`, 'Candidates.xlsx'); }
@@ -81,9 +68,7 @@ export function MockCandidatesTab({ batchId, pool, candidates, notify, onChanged
         <CandidateSubjectsModal candidate={editing} pool={pool} notify={notify} onClose={() => setEditing(null)} onSaved={onChanged} />
       )}
       {resetting !== null && (
-        <ConfirmDialog title={`Reset ${resetting.full_name}?`}
-          message="Their answers and scores are deleted and the clock is cleared. They can start the mock from the beginning with fresh questions."
-          confirmLabel="Reset sitting" isLoading={busy} onConfirm={() => void doReset()} onCancel={() => setResetting(null)} />
+        <ResetSittingDialog candidate={resetting} notify={notify} onClose={() => setResetting(null)} onDone={onChanged} />
       )}
     </div>
   );

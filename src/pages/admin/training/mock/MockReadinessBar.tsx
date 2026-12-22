@@ -4,6 +4,7 @@ import { AlertTriangle, CheckCircle2, Loader2, Lock, PlayCircle } from 'lucide-r
 import axiosInstance from '../../../../api/axiosInstance';
 import type { MockReadiness } from '../../../../types/mock';
 import { apiError, primaryBtn, secondaryBtn, type Toast } from '../trainingUi';
+import { closedMessage } from '../../../../components/resets/stillWriting';
 
 interface Props {
   readonly batchId  : number;
@@ -19,9 +20,9 @@ export function MockReadinessBar({ batchId, readiness, notify, onChanged }: Prop
   const toggle = async (): Promise<void> => {
     setBusy(true);
     try {
-      await axiosInstance.post(`/api/mock/batches/${batchId}/${readiness.is_open ? 'close' : 'open'}`);
+      const res = await axiosInstance.post<{ still_writing?: number }>(`/api/mock/batches/${batchId}/${readiness.is_open ? 'close' : 'open'}`);
       await onChanged();
-      notify({ type: 'success', message: readiness.is_open ? 'Mock closed. Candidates cannot start it.' : 'Mock is open. Candidates can start now.' });
+      notify({ type: 'success', message: readiness.is_open ? closedMessage('Mock', res.data.still_writing) : 'Mock is open. Candidates can start now.' });
     } catch (e: unknown) {
       notify({ type: 'error', message: apiError(e, 'Could not change the mock status.') });
     } finally { setBusy(false); }

@@ -496,41 +496,8 @@ export function useExamSession({
   }, [resyncTime]);
 
 
-  // ================================================================
-  //  IMPROVEMENT 3 — TAB-SWITCH TRACKING
-  //
-  //  Fires on every visibilitychange to 'hidden'.
-  //  Two things happen:
-  //    1. Local counter increments immediately for display.
-  //    2. Fire-and-forget PATCH to the server so the session
-  //       row is updated. Non-critical — no error handling.
-  //
-  //  The handler is skipped if the exam is already submitted
-  //  to avoid spurious increments after navigation.
-  // ================================================================
-
-  useEffect((): (() => void) => {
-    const handleVisibility = (): void => {
-      // Only track when the tab becomes hidden, not when it returns
-      if (document.visibilityState !== 'hidden') return;
-
-      // Skip if already submitted or submitting
-      if (isSubmittingRef.current || isSubmitted) return;
-
-      // Increment local display counter
-      setTabSwitches((prev) => prev + 1);
-
-      // Fire-and-forget server update — non-critical
-      void axiosInstance
-        .patch(`/api/exams/${examId}/session/tab-switch`)
-        .catch((): void => { /* silent — never block the exam */ });
-    };
-
-    document.addEventListener('visibilitychange', handleVisibility);
-    return (): void => {
-      document.removeEventListener('visibilitychange', handleVisibility);
-    };
-  }, [examId, isSubmitted]);
+  // Tab switches: counted, warned and locked by useExamIntegrity
+  // (src/hooks/integrity), which the exam room uses directly.
 
 
   // ================================================================

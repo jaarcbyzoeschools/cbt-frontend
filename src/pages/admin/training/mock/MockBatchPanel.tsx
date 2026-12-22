@@ -13,8 +13,9 @@ import { MockReadinessBar } from './MockReadinessBar';
 import { MockResultsTab } from './MockResultsTab';
 import { MockSubjectsTab } from './MockSubjectsTab';
 import { useMockAdminData } from './useMockAdminData';
+import { LiveMonitor } from '../../../../components/integrity/LiveMonitor';
 
-type MockTab = 'subjects' | 'candidates' | 'results';
+type MockTab = 'subjects' | 'candidates' | 'monitor' | 'results';
 
 interface Props { readonly batch: TrainingBatch; readonly notify: (t: Toast) => void }
 
@@ -25,6 +26,7 @@ export function MockBatchPanel({ batch, notify }: Props): React.JSX.Element {
   const tabs: { key: MockTab; label: string; count?: number }[] = [
     { key: 'subjects',   label: 'Subjects',   count: d.pool?.length },
     { key: 'candidates', label: 'Candidates', count: d.candidates?.length },
+    { key: 'monitor',    label: 'Live monitor' },
     { key: 'results',    label: 'Results' },
   ];
 
@@ -47,6 +49,12 @@ export function MockBatchPanel({ batch, notify }: Props): React.JSX.Element {
 
       {tab === 'subjects' && <MockSubjectsTab batchId={batch.id} pool={d.pool} isOpen={d.readiness?.is_open === true} notify={notify} onChanged={changed} />}
       {tab === 'candidates' && <MockCandidatesTab batchId={batch.id} pool={d.pool} candidates={d.candidates} notify={notify} onChanged={changed} />}
+      {tab === 'monitor' && (
+        <LiveMonitor url={`/api/mock/batches/${batch.id}/monitor`}
+          unlockUrl={(ref) => `/api/mock/candidates/${ref}/unlock`}
+          submitUrl={(ref) => `/api/mock/candidates/${ref}/staff-submit`}
+          note="Submit ends the whole mock (all subjects) and marks the answers saved so far." />
+      )}
       {tab === 'results' && <MockResultsTab batchId={batch.id} notify={notify} />}
     </div>
   );

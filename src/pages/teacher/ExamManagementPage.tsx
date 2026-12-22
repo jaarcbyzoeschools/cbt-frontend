@@ -26,6 +26,7 @@ import {
   Loader2,
   RefreshCw,
   ToggleLeft,
+  MonitorPlay,
   ToggleRight,
   Trash2,
   Edit3,
@@ -46,6 +47,7 @@ import {
 import { describeProblems, uploadQuestionBank, type QuestionBankUploadResult, type UploadStage } from '../../api/questionBankUpload';
 import { QuestionPicturesPicker } from '../../components/question/QuestionPicturesPicker';
 import { UploadStageText } from '../../components/question/UploadStageText';
+import { ExamMonitorModal } from '../../components/integrity/ExamMonitorModal';
 import axiosInstance               from '../../api/axiosInstance';
 import { useAuth }                 from '../../context/AuthContext';
 import { useCurriculumConstraint } from '../../hooks/useCurriculumConstraint';
@@ -72,6 +74,7 @@ interface ExamRecord extends Exam {
   term                    : number | null;
   created_by              : number;
   created_by_username     : string;
+  switch_limit?           : number;   // leaves before the exam locks (0 = never)
 }
 
 interface ActivePeriod {
@@ -521,6 +524,7 @@ function ExamModal({
   const [evalType,    setEvalType]    = useState<string>(
     editingExam?.evaluation_type ?? 'terminal'
   );
+  const [switchLimit, setSwitchLimit] = useState<string>(String(editingExam?.switch_limit ?? 3));
   const [errors,      setErrors]      = useState<Record<string, string>>({});
   const [apiError,    setApiError]    = useState<string | null>(null);
   const [isSubmitting,setIsSubmitting]= useState<boolean>(false);
@@ -580,6 +584,7 @@ function ExamModal({
     if (!isEdit && !classId)                e.classId   = 'Please select a class.';
     if (!duration || Number(duration) <= 0) e.duration  = 'Duration must be a positive number.';
     if (!totalQ   || Number(totalQ)   <= 0) e.totalQ    = 'Questions to show must be a positive number.';
+    if (!/^\d+$/.test(switchLimit) || Number(switchLimit) > 50) e.switchLimit = 'Use a whole number from 0 (never lock) to 50.';
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -600,6 +605,7 @@ function ExamModal({
             duration_minutes        : Number(duration),
             total_questions_to_show : Number(totalQ),
             evaluation_type         : evalType,
+            switch_limit            : Number(switchLimit),
           }
         );
       } else {
@@ -611,6 +617,7 @@ function ExamModal({
             duration_minutes        : Number(duration),
             total_questions_to_show : Number(totalQ),
             evaluation_type         : evalType,
+            switch_limit            : Number(switchLimit),
           }
         );
       }
@@ -853,6 +860,25 @@ function ExamModal({
                 />
                 {errors.totalQ && <p className="text-[#991B1B] text-sm mt-1.5">{errors.totalQ}</p>}
               </div>
+            </div>
+
+            <div>
+              <label className="block text-[#3D5347] text-base font-semibold mb-2">
+                Lock after leaving the exam (times)
+              </label>
+              <input
+                type        = "number"
+                min         = {0}
+                max         = {50}
+                value       = {switchLimit}
+                onChange    = {(e) => { setSwitchLimit(e.target.value); setErrors((p) => ({ ...p, switchLimit: '' })); }}
+                disabled    = {isSubmitting}
+                className   = {fieldCls('switchLimit')}
+              />
+              <p className="text-[#6B8479] text-sm mt-1.5">
+                If a student switches tab or window this many times, the exam locks until you unlock or submit it from the live monitor. 0 = never lock.
+              </p>
+              {errors.switchLimit && <p className="text-[#991B1B] text-sm mt-1.5">{errors.switchLimit}</p>}
             </div>
 
             <div className="grid grid-cols-2 gap-4">
@@ -1295,6 +1321,7 @@ export default function ExamManagementPage(): React.JSX.Element {
   const [showModal,      setShowModal]      = useState<boolean>(false);
   const [editingExam,    setEditingExam]    = useState<ExamRecord | undefined>(undefined);
   const [deleteTarget,   setDeleteTarget]   = useState<ExamRecord | null>(null);
+  const [monitorExam,    setMonitorExam]    = useState<ExamRecord | null>(null);
   const [isDeleting,     setIsDeleting]     = useState<boolean>(false);
   const [expandedExamId, setExpandedExamId] = useState<number | null>(null);
   const [toggling,       setToggling]       = useState<number | null>(null);
@@ -1567,6 +1594,16 @@ export default function ExamManagementPage(): React.JSX.Element {
                 </div>
 
                 <div className="flex items-center gap-1 flex-shrink-0">
+                  {(role !== 'teacher' || staffUser?.id === exam.created_by) && (
+                    <button
+                      type      = "button"
+                      onClick   = {() => setMonitorExam(exam)}
+                      title     = "Live monitor — who left the exam, who is locked"
+                      className = "p-1.5 rounded-lg text-[#6B8479] hover:text-[#1D4ED8] hover:bg-[#EFF6FF] transition-colors"
+                    >
+                      <MonitorPlay size={18} />
+                    </button>
+                  )}
                   <button
                     type      = "button"
                     onClick   = {() => void handleToggle(exam)}
@@ -1657,6 +1694,9 @@ export default function ExamManagementPage(): React.JSX.Element {
         />
       )}
 
+      {monitorExam !== null && (
+        <ExamMonitorModal examId={monitorExam.exam_id} title={monitorExam.exam_title} onClose={() => setMonitorExam(null)} />
+      )}
       {deleteTarget !== null && (
         <ConfirmDialog
           title        = {`Delete "${deleteTarget.exam_title}"?`}

@@ -20,7 +20,10 @@ import { enterFullscreen, fullscreenSupported, isFullscreen } from './fullscreen
 
 const LOCK_POLL_MS = 5000;
 
-const EMPTY: IntegrityState = { tab_switches: 0, switch_limit: 0, locked: false, away_seconds: 0, fullscreen_exits: 0 };
+const EMPTY: IntegrityState = {
+  tab_switches: 0, switch_limit: 0, locked: false, away_seconds: 0, fullscreen_exits: 0,
+  away_limit: 0, lock_reason: null, longest_away_seconds: 0,
+};
 
 function readState(data: unknown, prev: IntegrityState): IntegrityState {
   if (data === null || typeof data !== 'object') return prev;
@@ -31,6 +34,10 @@ function readState(data: unknown, prev: IntegrityState): IntegrityState {
     locked          : typeof d.locked === 'boolean' ? d.locked : prev.locked,
     away_seconds    : typeof d.away_seconds === 'number' ? d.away_seconds : prev.away_seconds,
     fullscreen_exits: typeof d.fullscreen_exits === 'number' ? d.fullscreen_exits : prev.fullscreen_exits,
+    away_limit      : typeof d.away_limit === 'number' ? d.away_limit : prev.away_limit,
+    lock_reason     : d.lock_reason === 'away' || d.lock_reason === 'switches' ? d.lock_reason
+                    : d.locked === false ? null : prev.lock_reason,
+    longest_away_seconds: typeof d.longest_away_seconds === 'number' ? d.longest_away_seconds : prev.longest_away_seconds,
     status          : typeof d.status === 'string' ? d.status : prev.status,
   };
 }

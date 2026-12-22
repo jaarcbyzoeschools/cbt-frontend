@@ -6,12 +6,13 @@ import type { MonitorRow } from '../../types/integrity';
 export interface MonitorData {
   readonly title       : string;
   readonly switchLimit : number;
+  readonly awayLimit   : number;
   readonly rows        : MonitorRow[];
 }
 
 interface Raw {
-  exam?  : { title: string; switch_limit: number };
-  batch? : { name: string; switch_limit: number };
+  exam?  : { title: string; switch_limit: number; away_limit?: number };
+  batch? : { name: string; switch_limit: number; away_limit?: number };
   rows   : MonitorRow[];
 }
 
@@ -27,6 +28,7 @@ export function useLiveMonitor(url: string): { data: MonitorData | null; error: 
       setData({
         title      : r.exam?.title ?? r.batch?.name ?? '',
         switchLimit: r.exam?.switch_limit ?? r.batch?.switch_limit ?? 0,
+        awayLimit  : r.exam?.away_limit ?? r.batch?.away_limit ?? 0,
         rows       : r.rows,
       });
       setError(null);

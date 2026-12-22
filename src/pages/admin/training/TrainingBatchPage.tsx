@@ -75,6 +75,7 @@ import {
 import { RetakePaperModal } from './RetakePaperModal';
 import { RetakeBadge } from '../../../components/resets/RetakeBadge';
 import { closedMessage } from '../../../components/resets/stillWriting';
+import { AwayLimitSelect } from '../../../components/integrity/AwayLimitSelect';
 
 type Tab = 'papers' | 'candidates' | 'results';
 
@@ -940,7 +941,7 @@ export default function TrainingBatchPage(): React.JSX.Element {
   const [error,      setError]      = useState<string | null>(null);
   const [tab,        setTab]        = useState<Tab>('papers');
   const [toast,      setToast]      = useState<Toast | null>(null);
-  const [settings,   setSettings]   = useState<{ name: string; start_date: string; end_date: string; papers_in_order: boolean; switch_limit: string } | null>(null);
+  const [settings,   setSettings]   = useState<{ name: string; start_date: string; end_date: string; papers_in_order: boolean; switch_limit: string; away_limit_seconds: number } | null>(null);
   const [settingsError, setSettingsError] = useState<string | null>(null);
   const [saving,     setSaving]     = useState<boolean>(false);
   const [releaseConfirm, setReleaseConfirm] = useState<boolean>(false);
@@ -996,6 +997,7 @@ export default function TrainingBatchPage(): React.JSX.Element {
         end_date: settings.end_date || null,
         papers_in_order: settings.papers_in_order,
         switch_limit: Number(settings.switch_limit),
+        away_limit_seconds: settings.away_limit_seconds,
       });
       setBatch(res.data.batch);
       setSettings(null);
@@ -1080,7 +1082,7 @@ export default function TrainingBatchPage(): React.JSX.Element {
         </div>
         <div className="flex items-center gap-2">
           <button type="button" className={secondaryBtn}
-            onClick={() => { setSettingsError(null); setSettings({ name: batch.name, start_date: batch.start_date ?? '', end_date: batch.end_date ?? '', papers_in_order: batch.papers_in_order, switch_limit: String(batch.switch_limit ?? 3) }); }}>
+            onClick={() => { setSettingsError(null); setSettings({ name: batch.name, start_date: batch.start_date ?? '', end_date: batch.end_date ?? '', papers_in_order: batch.papers_in_order, switch_limit: String(batch.switch_limit ?? 3), away_limit_seconds: batch.away_limit_seconds ?? 60 }); }}>
             <Settings size={16} /> Settings
           </button>
           <button type="button" className={batch.results_released ? secondaryBtn : primaryBtn} onClick={() => setReleaseConfirm(true)}>
@@ -1139,6 +1141,11 @@ export default function TrainingBatchPage(): React.JSX.Element {
               hint="If a candidate switches tab or window this many times, their exam locks until an admin unlocks or submits it from the live monitor. 0 = never lock.">
               <input type="number" min={0} max={50} className={inputCls} value={settings.switch_limit}
                 onChange={(e) => setSettings({ ...settings, switch_limit: e.target.value })} />
+            </Field>
+            <Field label="Lock after one trip away of"
+              hint="If a candidate stays on another tab or window this long, their exam locks at that moment, even on their first switch.">
+              <AwayLimitSelect value={settings.away_limit_seconds} className={inputCls}
+                onChange={(v) => setSettings({ ...settings, away_limit_seconds: v })} />
             </Field>
             {settingsError !== null && <p className="text-[#991B1B] text-base flex items-center gap-2"><AlertCircle size={16} />{settingsError}</p>}
             <div className="flex items-center justify-between gap-3 pt-2">

@@ -20,7 +20,8 @@ interface Props {
 }
 
 export function MonitorRowView({ row, limit, onUnlock, onSubmit }: Props): React.JSX.Element {
-  const st = row.locked ? { label: 'Locked', cls: 'bg-[#FEF2F2] text-[#B91C1C] border-[#FCA5A5]' } : STATUS[row.status];
+  const lockLabel = row.lock_reason === 'away' ? `Locked · away ${formatAway(row.longest_away_seconds)}` : 'Locked · switches';
+  const st = row.locked ? { label: lockLabel, cls: 'bg-[#FEF2F2] text-[#B91C1C] border-[#FCA5A5]' } : STATUS[row.status];
   const warn = limit > 0 && row.tab_switches > 0;
   return (
     <tr className={row.locked ? 'bg-[#FEF2F2]' : ''}>
@@ -33,14 +34,17 @@ export function MonitorRowView({ row, limit, onUnlock, onSubmit }: Props): React
           {row.locked && <Lock size={13} />}{st.label}
         </span>
         {row.away_now && row.status === 'in_progress' && (
-          <span className="ml-2 inline-flex items-center gap-1 text-xs font-bold text-[#B45309]"><EyeOff size={12} /> away now</span>
+          <span className="ml-2 inline-flex items-center gap-1 text-xs font-bold text-[#B45309]"><EyeOff size={12} /> away now {clock(row.trip_seconds)}</span>
         )}
       </td>
       <td className="px-4 py-3 tabular-nums text-[#334155]">{row.status === 'not_started' ? '—' : `${row.answered} / ${row.total}`}</td>
       <td className={`px-4 py-3 tabular-nums font-semibold ${warn ? 'text-[#B91C1C]' : 'text-[#334155]'}`}>
         {row.tab_switches}{limit > 0 && <span className="font-normal text-[#94A3B8]"> / {limit}</span>}
       </td>
-      <td className="px-4 py-3 tabular-nums text-[#334155]">{row.away_seconds > 0 ? formatAway(row.away_seconds) : '—'}</td>
+      <td className="px-4 py-3 tabular-nums text-[#334155]">
+        {row.away_seconds > 0 ? formatAway(row.away_seconds) : '—'}
+        {row.longest_away_seconds > 0 && <span className="block text-xs text-[#94A3B8]">longest {formatAway(row.longest_away_seconds)}</span>}
+      </td>
       <td className="px-4 py-3 tabular-nums text-[#334155]">{row.fullscreen_exits || '—'}</td>
       <td className="px-4 py-3 tabular-nums text-[#334155]">{row.status === 'in_progress' ? clock(row.seconds_left) : '—'}</td>
       <td className="px-4 py-3 whitespace-nowrap text-right">

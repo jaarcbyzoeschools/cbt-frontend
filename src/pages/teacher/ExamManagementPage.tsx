@@ -49,6 +49,7 @@ import { QuestionPicturesPicker } from '../../components/question/QuestionPictur
 import { UploadStageText } from '../../components/question/UploadStageText';
 import { ExamMonitorModal } from '../../components/integrity/ExamMonitorModal';
 import { closedMessage } from '../../components/resets/stillWriting';
+import { AwayLimitSelect } from '../../components/integrity/AwayLimitSelect';
 import axiosInstance               from '../../api/axiosInstance';
 import { useAuth }                 from '../../context/AuthContext';
 import { useCurriculumConstraint } from '../../hooks/useCurriculumConstraint';
@@ -76,6 +77,7 @@ interface ExamRecord extends Exam {
   created_by              : number;
   created_by_username     : string;
   switch_limit?           : number;   // leaves before the exam locks (0 = never)
+  away_limit_seconds?     : number;   // one trip away this long locks it (0 = off)
 }
 
 interface ActivePeriod {
@@ -526,6 +528,7 @@ function ExamModal({
     editingExam?.evaluation_type ?? 'terminal'
   );
   const [switchLimit, setSwitchLimit] = useState<string>(String(editingExam?.switch_limit ?? 3));
+  const [awayLimit,   setAwayLimit]   = useState<number>(editingExam?.away_limit_seconds ?? 60);
   const [errors,      setErrors]      = useState<Record<string, string>>({});
   const [apiError,    setApiError]    = useState<string | null>(null);
   const [isSubmitting,setIsSubmitting]= useState<boolean>(false);
@@ -607,6 +610,7 @@ function ExamModal({
             total_questions_to_show : Number(totalQ),
             evaluation_type         : evalType,
             switch_limit            : Number(switchLimit),
+            away_limit_seconds      : awayLimit,
           }
         );
       } else {
@@ -619,6 +623,7 @@ function ExamModal({
             total_questions_to_show : Number(totalQ),
             evaluation_type         : evalType,
             switch_limit            : Number(switchLimit),
+            away_limit_seconds      : awayLimit,
           }
         );
       }
@@ -880,6 +885,16 @@ function ExamModal({
                 If a student switches tab or window this many times, the exam locks until you unlock or submit it from the live monitor. 0 = never lock.
               </p>
               {errors.switchLimit && <p className="text-[#991B1B] text-sm mt-1.5">{errors.switchLimit}</p>}
+            </div>
+
+            <div>
+              <label htmlFor="away-limit" className="block text-[#3D5347] text-base font-semibold mb-2">
+                Lock after one trip away of
+              </label>
+              <AwayLimitSelect id="away-limit" value={awayLimit} onChange={setAwayLimit} disabled={isSubmitting} className={fieldCls('awayLimit')} />
+              <p className="text-[#6B8479] text-sm mt-1.5">
+                If a student stays on another tab or window this long, the exam locks at that moment, even on their first switch.
+              </p>
             </div>
 
             <div className="grid grid-cols-2 gap-4">

@@ -16,6 +16,16 @@ import { TRAINING_LOBBY_PATH } from '../../utils/participant';
 import { MockRoomHeader } from './MockRoomHeader';
 import { MockRoomBody } from './MockRoomBody';
 import { useExamShortcuts } from '../../hooks/useExamShortcuts';
+import { useExamIntegrity } from '../../hooks/integrity/useExamIntegrity';
+import { IntegrityOverlay } from '../../components/integrity/IntegrityOverlay';
+import { IntegrityNotice } from '../../components/integrity/IntegrityNotice';
+
+const MOCK_INTEGRITY = {
+  leave     : '/api/mock/session/tab-switch',
+  back      : '/api/mock/session/back',
+  fullscreen: '/api/mock/session/fullscreen',
+  state     : '/api/mock/session/time',
+} as const;
 import { Calculator } from '../../components/calculator/Calculator';
 import { CalculatorButton } from '../../components/calculator/CalculatorButton';
 
@@ -35,12 +45,19 @@ export default function MockRoomPage(): React.JSX.Element {
   // Time ran out: send what the candidate has, no questions asked.
   const onExpire = useCallback((): void => { setConfirming(false); void submit.submit(); }, [submit]);
 
+  // Leaving the exam: warn, record, lock (src/hooks/integrity).
+  const integrity = useExamIntegrity({
+    active   : s.ready && !submit.isSubmitting,
+    endpoints: MOCK_INTEGRITY,
+    onSubmittedByStaff: backToLobby,
+  });
+
   // JAMB-style keys: A–D answer, N/P move, F flag, 1–4 subject, S submit.
   const { nav } = s;
   const question = nav.subject?.questions[nav.questionIdx] ?? null;
   const calcAllowed = nav.subject?.allow_calculator === true;
   useExamShortcuts(
-    s.ready && question !== null && !confirming && !submit.isSubmitting,
+    s.ready && question !== null && !confirming && !submit.isSubmitting && integrity.overlay === null,
     {
       onOption : (label) => { if (nav.subject && question) store.select(nav.subject.exam_id, question.question_id, label); },
       onNext   : nav.next,
@@ -83,10 +100,14 @@ export default function MockRoomPage(): React.JSX.Element {
 
   return (
     <div className="min-h-screen bg-[#F4FBF6]">
-      <MockRoomHeader name={loaded.candidateName} tabSwitches={s.tabSwitches} timeSync={s.clock.timeSync}
+      <MockRoomHeader name={loaded.candidateName} tabSwitches={Math.max(s.tabSwitches, integrity.state.tab_switches)} timeSync={s.clock.timeSync}
         disabled={submit.isSubmitting} onExpire={onExpire} onSubmit={() => setConfirming(true)}
         calculator={calcAllowed ? <CalculatorButton open={calcOpen} onToggle={() => setCalcOpen(!calcOpen)} /> : null} />
       {calcAllowed && calcOpen && <Calculator onClose={() => setCalcOpen(false)} />}
+      <IntegrityNotice limit={integrity.state.switch_limit} used={integrity.state.tab_switches} />
+      <IntegrityOverlay kind={integrity.overlay} state={integrity.state} lastAway={integrity.lastAway}
+        secondsLeft={s.clock.timeSync ? Math.max(0, s.clock.timeSync.seconds - (performance.now() - s.clock.timeSync.at) / 1000) : null}
+        onReturn={integrity.dismiss} onFullscreen={integrity.goFullscreen} />
       <main className="max-w-6xl mx-auto px-4 py-5 space-y-4">
         {submit.failure !== null && (
           <MockSubmitFailedBanner failure={submit.failure} submitting={submit.isSubmitting} onRetry={doSubmit} />

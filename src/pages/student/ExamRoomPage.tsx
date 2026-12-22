@@ -9,6 +9,7 @@
 // ================================================================
 
 import React, {
+  useMemo,
   useCallback,
   useEffect,
   useRef,
@@ -42,6 +43,9 @@ import { ShortcutHint } from '../../components/question/ShortcutHint';
 import { Calculator } from '../../components/calculator/Calculator';
 import { CalculatorButton } from '../../components/calculator/CalculatorButton';
 import { useConfirmKeys, useExamShortcuts } from '../../hooks/useExamShortcuts';
+import { useExamIntegrity } from '../../hooks/integrity/useExamIntegrity';
+import { IntegrityOverlay } from '../../components/integrity/IntegrityOverlay';
+import { IntegrityNotice } from '../../components/integrity/IntegrityNotice';
 import { useAuth }         from '../../context/AuthContext';
 import type { Question }   from '../../types/exam';
 import { formatCountdown } from '../../utils/timeFormatter';
@@ -393,9 +397,23 @@ export default function ExamRoomPage(): React.JSX.Element {
   // Passage + instruction for the question on screen.
   const ctx = contextFor(currentQuestion, paperContent);
 
+  // Leaving the exam: warn, record, lock (src/hooks/integrity).
+  const integrityEndpoints = useMemo(() => ({
+    leave     : `/api/exams/${examId}/session/tab-switch`,
+    back      : `/api/exams/${examId}/session/back`,
+    fullscreen: `/api/exams/${examId}/session/fullscreen`,
+    state     : `/api/exams/${examId}/session/time`,
+  }), [examId]);
+  const integrity = useExamIntegrity({
+    active   : currentQuestion !== null && !isSubmitted && !isSubmitting,
+    endpoints: integrityEndpoints,
+    onSubmittedByStaff: () => navigate(lobbyPath, { replace: true }),
+  });
+  const switchesShown = Math.max(tabSwitches, integrity.state.tab_switches);
+
   // JAMB-style keys: A–D answer, N/P move, F flag, S submit.
   useExamShortcuts(
-    currentQuestion !== null && !showSubmitDialog && !isSubmitting && !isSubmitted,
+    currentQuestion !== null && !showSubmitDialog && !isSubmitting && !isSubmitted && integrity.overlay === null,
     {
       onOption: (label) => { if (currentQuestion !== null) selectAnswer(currentQuestion.question_id, label); },
       onNext  : nextQuestion,
@@ -623,15 +641,15 @@ export default function ExamRoomPage(): React.JSX.Element {
 
         <div className="flex items-center gap-1.5 flex-shrink-0">
           {allowCalculator && <CalculatorButton open={calcOpen} onToggle={() => setCalcOpen(!calcOpen)} />}
-          {tabSwitches > 0 ? (
+          {switchesShown > 0 ? (
             <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FFFBEB] border border-[#FCD34D]">
               <EyeOff size={14} className="text-[#92400E] flex-shrink-0" />
               <span className="text-[#92400E] text-sm font-semibold hidden sm:block">
-                {tabSwitches} tab {tabSwitches === 1 ? 'switch' : 'switches'} logged
+                {switchesShown} tab {switchesShown === 1 ? 'switch' : 'switches'} logged
               </span>
               {/* Mobile: just the count */}
               <span className="text-[#92400E] text-sm font-bold sm:hidden">
-                {tabSwitches}
+                {switchesShown}
               </span>
             </div>
           ) : (
@@ -657,13 +675,10 @@ export default function ExamRoomPage(): React.JSX.Element {
       )}
 
 
-      {/* ── SECURITY BAR ────────────────────────────────────── */}
-      <div className="flex items-center gap-3 bg-[#FFFBEB] border-b border-[#FCD34D] px-5 py-2.5">
-        <ShieldAlert size={14} className="text-[#92400E] flex-shrink-0" />
-        <p className="text-[#92400E] text-sm font-semibold">
-          Leaving this page will automatically submit your exam. Stay on this page until you are done.
-        </p>
-      </div>
+      {/* ── SECURITY BAR: what leaving the exam really does ─── */}
+      <IntegrityNotice limit={integrity.state.switch_limit} used={integrity.state.tab_switches} />
+      <IntegrityOverlay kind={integrity.overlay} state={integrity.state} lastAway={integrity.lastAway}
+        secondsLeft={secondsRemaining} onReturn={integrity.dismiss} onFullscreen={integrity.goFullscreen} />
 
 
       {submitErrorBanner !== null && submitErrorKind === 'expired' && (
@@ -816,12 +831,12 @@ export default function ExamRoomPage(): React.JSX.Element {
             )}
 
             {/* ── IMPROVEMENT 3: Tab-switch warning in sidebar ── */}
-            {tabSwitches > 0 && (
+            {switchesShown > 0 && (
               <div className="mt-2 bg-[#FEF2F2] border border-[#FCA5A5] rounded-xl py-2.5 px-3 text-center">
                 <div className="flex items-center justify-center gap-1.5">
                   <EyeOff size={13} className="text-[#991B1B]" />
                   <p className="text-[#991B1B] text-sm font-semibold">
-                    {tabSwitches} tab {tabSwitches === 1 ? 'switch' : 'switches'} recorded
+                    {switchesShown} tab {switchesShown === 1 ? 'switch' : 'switches'} recorded
                   </p>
                 </div>
                 <p className="text-[#991B1B] text-xs mt-0.5">

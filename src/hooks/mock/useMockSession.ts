@@ -9,7 +9,6 @@ import { useMockAnswers } from './useMockAnswers';
 import { useMockLoader } from './useMockLoader';
 import { useMockAutosave } from './useMockAutosave';
 import { useMockSubmit } from './useMockSubmit';
-import { useMockTabSwitch } from './useMockTabSwitch';
 import { useMockNav } from './useMockNav';
 
 export function useMockSession() {
@@ -29,7 +28,8 @@ export function useMockSession() {
   const ready  = loaded.subjects.length > 0 && !submit.isSubmitted;
 
   useMockAutosave({ enabled: ready, store, onSeconds: clock.applySeconds, busyRef: submit.busyRef });
-  const tabSwitches = useMockTabSwitch(ready, loaded.tabSwitches);
+  // Tab switches: src/hooks/integrity/useExamIntegrity (in MockRoomPage).
+  const tabSwitches = loaded.tabSwitches;
   const nav = useMockNav(loaded.subjects);
 
   return { loaded, store, clock, submit, nav, tabSwitches, ready };

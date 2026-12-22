@@ -39,10 +39,12 @@ import {
   Upload,
   UserPlus,
   Users,
+  MonitorPlay,
 } from 'lucide-react';
 
 import axiosInstance from '../../../api/axiosInstance';
 import { MockBatchPanel } from './mock/MockBatchPanel';
+import { ExamMonitorModal } from '../../../components/integrity/ExamMonitorModal';
 import { QuestionUploadDialog } from './QuestionUploadDialog';
 import type {
   BatchResultsResponse,
@@ -110,6 +112,7 @@ function PapersTab({
   const [siblings,  setSiblings]  = useState<TrainingBatch[] | null>(null);
   const [copyFrom,  setCopyFrom]  = useState<string>('');
   const [uploadPaper, setUploadPaper] = useState<TrainingPaper | null>(null);
+  const [monitorPaper, setMonitorPaper] = useState<TrainingPaper | null>(null);
 
   const openNew = (): void => {
     setFormError(null);
@@ -298,6 +301,9 @@ function PapersTab({
                     onClick={() => setUploadPaper(p)}>
                     {isBusy ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />}
                   </button>
+                  <button type="button" className={iconBtn} title="Live monitor (who left the exam, locked)" onClick={() => setMonitorPaper(p)}>
+                    <MonitorPlay size={16} />
+                  </button>
                   <button type="button" className={iconBtn} title="View questions" onClick={() => void showQuestions(p)}>
                     <Eye size={16} />
                   </button>
@@ -424,6 +430,9 @@ function PapersTab({
         </Modal>
       )}
 
+      {monitorPaper !== null && (
+        <ExamMonitorModal examId={monitorPaper.id} title={monitorPaper.title} onClose={() => setMonitorPaper(null)} />
+      )}
       {uploadPaper !== null && (
         <QuestionUploadDialog examId={uploadPaper.id} title={uploadPaper.title}
           onClose={() => setUploadPaper(null)} onDone={reload} />
@@ -970,7 +979,7 @@ export default function TrainingBatchPage(): React.JSX.Element {
   const [error,      setError]      = useState<string | null>(null);
   const [tab,        setTab]        = useState<Tab>('papers');
   const [toast,      setToast]      = useState<Toast | null>(null);
-  const [settings,   setSettings]   = useState<{ name: string; start_date: string; end_date: string; papers_in_order: boolean } | null>(null);
+  const [settings,   setSettings]   = useState<{ name: string; start_date: string; end_date: string; papers_in_order: boolean; switch_limit: string } | null>(null);
   const [settingsError, setSettingsError] = useState<string | null>(null);
   const [saving,     setSaving]     = useState<boolean>(false);
   const [releaseConfirm, setReleaseConfirm] = useState<boolean>(false);
@@ -1025,6 +1034,7 @@ export default function TrainingBatchPage(): React.JSX.Element {
         start_date: settings.start_date || null,
         end_date: settings.end_date || null,
         papers_in_order: settings.papers_in_order,
+        switch_limit: Number(settings.switch_limit),
       });
       setBatch(res.data.batch);
       setSettings(null);
@@ -1109,7 +1119,7 @@ export default function TrainingBatchPage(): React.JSX.Element {
         </div>
         <div className="flex items-center gap-2">
           <button type="button" className={secondaryBtn}
-            onClick={() => { setSettingsError(null); setSettings({ name: batch.name, start_date: batch.start_date ?? '', end_date: batch.end_date ?? '', papers_in_order: batch.papers_in_order }); }}>
+            onClick={() => { setSettingsError(null); setSettings({ name: batch.name, start_date: batch.start_date ?? '', end_date: batch.end_date ?? '', papers_in_order: batch.papers_in_order, switch_limit: String(batch.switch_limit ?? 3) }); }}>
             <Settings size={16} /> Settings
           </button>
           <button type="button" className={batch.results_released ? secondaryBtn : primaryBtn} onClick={() => setReleaseConfirm(true)}>
@@ -1162,6 +1172,11 @@ export default function TrainingBatchPage(): React.JSX.Element {
             <Toggle checked={settings.papers_in_order} onChange={(v) => setSettings({ ...settings, papers_in_order: v })}
               label="Papers must be taken in order"
               description="On: each paper opens only after the previous one is submitted. Off: you open papers yourself." />
+            <Field label="Lock after leaving the exam (times)"
+              hint="If a candidate switches tab or window this many times, their exam locks until an admin unlocks or submits it from the live monitor. 0 = never lock.">
+              <input type="number" min={0} max={50} className={inputCls} value={settings.switch_limit}
+                onChange={(e) => setSettings({ ...settings, switch_limit: e.target.value })} />
+            </Field>
             {settingsError !== null && <p className="text-[#991B1B] text-base flex items-center gap-2"><AlertCircle size={16} />{settingsError}</p>}
             <div className="flex items-center justify-between gap-3 pt-2">
               <button type="button" onClick={() => { setSettings(null); setDeleteBatch(true); }}

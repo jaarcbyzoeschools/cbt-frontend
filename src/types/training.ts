@@ -27,6 +27,7 @@ export interface TrainingBatch {
   readonly papers_in_order    : boolean;
   readonly batch_type         : 'courses' | 'jamb_mock';
   readonly mock_duration_minutes: number | null;
+  readonly switch_limit?      : number;   // leaves before an exam locks (0 = never)
   readonly results_released   : boolean;
   readonly results_released_at: string | null;
   readonly created_at         : string;

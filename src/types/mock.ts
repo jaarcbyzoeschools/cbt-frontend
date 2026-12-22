@@ -4,6 +4,7 @@
 //  Mirrors /api/mock/* (backend controllers/mock/*).
 // ================================================================
 
+import type { PreviousAttempt } from './resets';
 import type { AnswerMap, Question, QuestionGroup, QuestionSection } from './exam';
 
 // ── Candidate side ──────────────────────────────────────────────
@@ -114,7 +115,7 @@ export interface MockReadiness {
   readonly candidates_without_subjects: number;
 }
 
-export type MockSittingStatus = 'not_started' | 'in_progress' | 'submitted';
+export type MockSittingStatus = 'not_started' | 'in_progress' | 'locked' | 'submitted';
 
 export interface MockAdminCandidate {
   readonly id            : number;
@@ -126,6 +127,7 @@ export interface MockAdminCandidate {
   readonly gender        : 'Male' | 'Female' | null;
   readonly is_active     : boolean;
   readonly sitting_status: MockSittingStatus;
+  readonly reset_count?  : number;         // times their sitting was reset (retakes)
   readonly subjects      : { readonly exam_id: number; readonly title: string; readonly is_compulsory: boolean }[];
 }
 
@@ -147,6 +149,7 @@ export interface MockResultRow {
   readonly total         : number | null;
   readonly max_total     : number;
   readonly position      : number | null;
+  readonly previous_attempts?: readonly PreviousAttempt[];   // earlier attempts that were reset
 }
 
 export interface MockResultsResponse {

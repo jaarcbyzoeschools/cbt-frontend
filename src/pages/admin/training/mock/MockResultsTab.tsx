@@ -4,6 +4,7 @@ import { Download, FileText, Loader2, RefreshCw } from 'lucide-react';
 import axiosInstance from '../../../../api/axiosInstance';
 import type { MockResultsResponse } from '../../../../types/mock';
 import { apiError, apiErrorFromBlob, downloadFile, ordinal, secondaryBtn, type Toast } from '../trainingUi';
+import { RetakeBadge } from '../../../../components/resets/RetakeBadge';
 
 interface Props { readonly batchId: number; readonly notify: (t: Toast) => void }
 
@@ -74,6 +75,7 @@ export function MockResultsTab({ batchId, notify }: Props): React.JSX.Element {
                   <td className="px-4 py-3 text-[#0B1F14] font-semibold">
                     {r.candidate.full_name}
                     {r.submitted_late && <span className="ml-2 text-xs text-[#92400E]">late</span>}
+                    <span className="ml-2"><RetakeBadge attempts={r.previous_attempts ?? []} /></span>
                   </td>
                   <td className="px-4 py-3 text-sm text-[#3D5347]">
                     {r.subjects.length === 0 ? '—' : r.subjects.map((s) => `${s.title}: ${s.score === null ? '—' : s.score.toFixed(0)}`).join(' · ')}

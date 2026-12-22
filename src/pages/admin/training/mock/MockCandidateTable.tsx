@@ -3,10 +3,12 @@ import React from 'react';
 import { BookOpen, RotateCcw } from 'lucide-react';
 import type { MockAdminCandidate, MockSittingStatus } from '../../../../types/mock';
 import { iconBtn } from '../trainingUi';
+import { resetBlockedBecause } from '../../../../components/resets/resetRules';
 
 const STATUS: Record<MockSittingStatus, { label: string; cls: string }> = {
   not_started: { label: 'Not started', cls: 'bg-[#F4FBF6] border-[#D7F2E0] text-[#6B8479]' },
   in_progress: { label: 'Writing',     cls: 'bg-[#EFF6FF] border-[#BAE6FD] text-[#0369A1]' },
+  locked     : { label: 'Locked',      cls: 'bg-[#FEF2F2] border-[#FECACA] text-[#991B1B]' },
   submitted  : { label: 'Submitted',   cls: 'bg-[#E7FBEE] border-[#86EFAC] text-[#15803D]' },
 };
 
@@ -32,6 +34,7 @@ export function MockCandidateTable({ rows, onSubjects, onReset }: Props): React.
         <tbody className="divide-y divide-[#D7F2E0]">
           {rows.map((c) => {
             const st = STATUS[c.sitting_status];
+            const blocked = resetBlockedBecause(c.sitting_status);
             return (
               <tr key={c.id}>
                 <td className="px-4 py-3 text-[#0B1F14] font-semibold">{c.full_name}</td>
@@ -43,10 +46,13 @@ export function MockCandidateTable({ rows, onSubjects, onReset }: Props): React.
                 </td>
                 <td className="px-4 py-3">
                   <span className={`px-2.5 py-1 rounded-full border text-sm font-semibold ${st.cls}`}>{st.label}</span>
+                  {(c.reset_count ?? 0) > 0 && (
+                    <span className="ml-2 text-xs font-semibold text-[#92400E]">Retake{(c.reset_count ?? 0) > 1 ? ` ×${c.reset_count}` : ''}</span>
+                  )}
                 </td>
                 <td className="px-4 py-3 whitespace-nowrap text-right">
                   <button type="button" className={iconBtn} title="Subjects" onClick={() => onSubjects(c)}><BookOpen size={16} /></button>
-                  <button type="button" className={iconBtn} title="Reset sitting" disabled={c.sitting_status === 'not_started'} onClick={() => onReset(c)}><RotateCcw size={16} /></button>
+                  <button type="button" className={iconBtn} title={blocked ?? 'Reset sitting (retake)'} aria-label="Reset sitting" disabled={blocked !== null} onClick={() => onReset(c)}><RotateCcw size={16} /></button>
                 </td>
               </tr>
             );

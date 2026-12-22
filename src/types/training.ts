@@ -5,6 +5,8 @@
 //  controllers/trainingController.js).
 // ================================================================
 
+import type { PaperState, PreviousAttempt } from './resets';
+
 export interface TrainingCourse {
   readonly id             : number;
   readonly name           : string;
@@ -47,6 +49,8 @@ export interface TrainingCandidate {
   readonly is_active       : boolean;
   readonly created_at      : string;
   readonly papers_submitted: number;
+  readonly paper_states?   : Readonly<Record<string, PaperState>>;   // per paper they touched
+  readonly reset_count?    : number;
 }
 
 export interface TrainingPaper {
@@ -104,6 +108,7 @@ export interface ResultRow {
   readonly grade       : string | null;
   readonly remark      : string;
   readonly position    : number | null;
+  readonly previous_attempts?: readonly PreviousAttempt[];   // earlier attempts that were reset
 }
 
 export interface ResultPaperHeader {

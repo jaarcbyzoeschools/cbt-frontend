@@ -5,6 +5,9 @@ export interface IntegrityState {
   readonly locked          : boolean;
   readonly away_seconds    : number;
   readonly fullscreen_exits: number;
+  readonly away_limit      : number;   // seconds of ONE trip away that lock it; 0 = off
+  readonly lock_reason     : 'switches' | 'away' | null;
+  readonly longest_away_seconds: number;
   readonly status?         : string;   // 'active' | 'submitted' | …
 }
 
@@ -30,5 +33,8 @@ export interface MonitorRow {
   readonly away_seconds    : number;
   readonly away_now        : boolean;
   readonly locked          : boolean;
+  readonly lock_reason     : 'switches' | 'away' | null;
+  readonly trip_seconds    : number;   // current trip away (0 = on the page)
+  readonly longest_away_seconds: number;
   readonly seconds_left    : number | null;
 }

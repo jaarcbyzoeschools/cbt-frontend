@@ -104,7 +104,7 @@ export default function MockRoomPage(): React.JSX.Element {
         disabled={submit.isSubmitting} onExpire={onExpire} onSubmit={() => setConfirming(true)}
         calculator={calcAllowed ? <CalculatorButton open={calcOpen} onToggle={() => setCalcOpen(!calcOpen)} /> : null} />
       {calcAllowed && calcOpen && <Calculator onClose={() => setCalcOpen(false)} />}
-      <IntegrityNotice limit={integrity.state.switch_limit} used={integrity.state.tab_switches} />
+      <IntegrityNotice limit={integrity.state.switch_limit} used={integrity.state.tab_switches} awayLimit={integrity.state.away_limit} />
       <IntegrityOverlay kind={integrity.overlay} state={integrity.state} lastAway={integrity.lastAway}
         secondsLeft={s.clock.timeSync ? Math.max(0, s.clock.timeSync.seconds - (performance.now() - s.clock.timeSync.at) / 1000) : null}
         onReturn={integrity.dismiss} onFullscreen={integrity.goFullscreen} />

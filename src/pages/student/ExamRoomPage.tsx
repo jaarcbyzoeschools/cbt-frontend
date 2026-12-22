@@ -676,7 +676,7 @@ export default function ExamRoomPage(): React.JSX.Element {
 
 
       {/* ── SECURITY BAR: what leaving the exam really does ─── */}
-      <IntegrityNotice limit={integrity.state.switch_limit} used={integrity.state.tab_switches} />
+      <IntegrityNotice limit={integrity.state.switch_limit} used={integrity.state.tab_switches} awayLimit={integrity.state.away_limit} />
       <IntegrityOverlay kind={integrity.overlay} state={integrity.state} lastAway={integrity.lastAway}
         secondsLeft={secondsRemaining} onReturn={integrity.dismiss} onFullscreen={integrity.goFullscreen} />
 

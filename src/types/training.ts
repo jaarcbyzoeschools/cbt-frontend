@@ -30,6 +30,7 @@ export interface TrainingBatch {
   readonly batch_type         : 'courses' | 'jamb_mock';
   readonly mock_duration_minutes: number | null;
   readonly switch_limit?      : number;   // leaves before an exam locks (0 = never)
+  readonly away_limit_seconds?: number;   // one trip away this long locks it (0 = off)
   readonly results_released   : boolean;
   readonly results_released_at: string | null;
   readonly created_at         : string;

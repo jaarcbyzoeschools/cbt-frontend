@@ -70,8 +70,10 @@ export function IntegrityOverlay({ kind, state, lastAway, secondsLeft, onReturn,
         <Lock size={48} className="mx-auto text-[#B91C1C]" />
         <h2 className="text-2xl font-bold text-[#7F1D1D]">Your exam is locked</h2>
         <p className="text-base text-[#475569]">
-          You left the exam <b>{state.tab_switches}</b> times
-          {state.away_seconds > 0 && <> (away for {formatAway(state.away_seconds)} in total)</>}.
+          {state.lock_reason === 'away'
+            ? <>You stayed away from the exam for <b>{formatAway(Math.max(state.longest_away_seconds, lastAway))}</b> (the limit is {formatAway(state.away_limit)}).</>
+            : <>You left the exam <b>{state.tab_switches}</b> times
+                {state.away_seconds > 0 && <> (away for {formatAway(state.away_seconds)} in total)</>}.</>}
         </p>
         <p className="rounded-2xl bg-[#FEF2F2] px-4 py-3 text-lg font-bold text-[#991B1B]">
           {timeUp ? 'Time is up. The invigilator will submit your exam.' : 'Please raise your hand and call the invigilator.'}
@@ -90,6 +92,9 @@ export function IntegrityOverlay({ kind, state, lastAway, secondsLeft, onReturn,
         This has been recorded{limit > 0 ? <> — <b>{state.tab_switches} of {limit}</b></> : <> ({state.tab_switches} times)</>}.
       </p>
       {lastAway > 0 && <p className="text-base text-[#475569]">You were away for {formatAway(lastAway)}.</p>}
+      {state.away_limit > 0 && (
+        <p className="text-base font-semibold text-[#991B1B]">Staying away for {formatAway(state.away_limit)} or more locks your exam.</p>
+      )}
       {left !== null && (
         <p className="rounded-2xl bg-[#FEF2F2] px-4 py-3 text-base font-semibold text-[#991B1B]">
           {left === 1 ? 'If you leave once more, your exam will be locked.' : `${left} more times and your exam will be locked.`}

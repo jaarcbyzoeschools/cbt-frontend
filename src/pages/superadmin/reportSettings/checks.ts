@@ -1,5 +1,5 @@
 // Same rules the server applies, so mistakes show before Save.
-import type { GradeBand, MarksSplit } from '../../../types/reportSettings';
+import type { GradeBand, MarksSplit, SchoolReportSettings } from '../../../types/reportSettings';
 
 export function scaleProblem(scale: readonly GradeBand[]): string | null {
   if (scale.length < 2) return 'Add at least 2 grades.';
@@ -24,4 +24,19 @@ export function marksProblem(m: MarksSplit): string | null {
 export function bandRanges(scale: readonly GradeBand[]): { band: GradeBand; top: number }[] {
   const sorted = [...scale].sort((a, b) => b.min - a.min);
   return sorted.map((band, i) => ({ band, top: i === 0 ? 100 : Math.ceil(sorted[i - 1].min) - 1 }));
+}
+
+export function commentsProblem(v: SchoolReportSettings): string | null {
+  for (const [name, list] of [['affective traits', v.affective_traits], ['psychomotor skills', v.psychomotor_traits]] as const) {
+    if (list.length > 15) return `Keep the ${name} to 15 or fewer.`;
+    if (list.some((t) => t.trim() === '' || t.length > 40)) return `Every one of the ${name} needs a name (up to 40 letters).`;
+    const low = list.map((t) => t.trim().toLowerCase());
+    if (new Set(low).size !== low.length) return `One of the ${name} is listed twice.`;
+  }
+  if ([1, 2, 3, 4, 5].some((n) => !(v.rating_labels[String(n)] ?? '').trim() || (v.rating_labels[String(n)] ?? '').length > 20)) return 'Every rating 1–5 needs a meaning (up to 20 letters).';
+  for (const list of [v.comment_bank.class_teacher, v.comment_bank.principal]) {
+    if (list.length > 40) return 'Keep each list of ready comments to 40 or fewer.';
+    if (list.some((c) => c.trim() === '' || c.length > 300)) return 'Ready comments cannot be empty or longer than 300 letters.';
+  }
+  return null;
 }

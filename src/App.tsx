@@ -45,6 +45,9 @@ const AdminAccountsPage    = React.lazy(
 const AcademicPeriodPage   = React.lazy(
   () => import('./pages/superadmin/AcademicPeriodPage')
 );
+const ReportCommentsPage   = React.lazy(
+  () => import('./pages/ReportCommentsPage')
+);
 const ReportSettingsPage   = React.lazy(
   () => import('./pages/superadmin/ReportSettingsPage')
 );
@@ -305,6 +308,10 @@ export default function App(): React.JSX.Element {
                <Route
                 path    = "/dashboard/teacher/analytics"
                 element = {<QuestionAnalyticsPage />}
+              />
+              <Route
+                path    = "/dashboard/teacher/report-comments"
+                element = {<ReportCommentsPage />}
               />
               <Route
                 path    = "/dashboard/teacher/grades"

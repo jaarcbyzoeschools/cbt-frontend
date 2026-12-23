@@ -1,10 +1,11 @@
 // One subject: question bank size, upload questions, edit, delete.
 import React, { useState } from 'react';
-import { AlertTriangle, CheckCircle2, Pencil, RefreshCw, Trash2, Upload } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Eye, Pencil, RefreshCw, Trash2, Upload } from 'lucide-react';
 import type { MockPoolSubject } from '../../../../types/mock';
 import { dangerIconBtn, iconBtn, secondaryBtn } from '../trainingUi';
 import { QuestionUploadDialog } from '../QuestionUploadDialog';
 import { ReplaceQuestionsDialog } from './ReplaceQuestionsDialog';
+import { BankViewerModal } from '../../../../components/question/bank/BankViewerModal';
 
 interface Props {
   readonly subject  : MockPoolSubject;
@@ -17,6 +18,7 @@ interface Props {
 export function MockSubjectRow({ subject, isOpen, onChanged, onEdit, onDelete }: Props): React.JSX.Element {
   const [uploading, setUploading] = useState<boolean>(false);
   const [replacing, setReplacing] = useState<boolean>(false);
+  const [viewing, setViewing]     = useState<boolean>(false);
   const enough = subject.question_count >= subject.total_questions_to_show;
 
   return (
@@ -37,6 +39,9 @@ export function MockSubjectRow({ subject, isOpen, onChanged, onEdit, onDelete }:
         <Upload size={16} /> Upload questions
       </button>
       {subject.question_count > 0 && (
+        <button type="button" className={iconBtn} title="View questions" aria-label="View questions" onClick={() => setViewing(true)}><Eye size={16} /></button>
+      )}
+      {subject.question_count > 0 && (
         <button type="button" className={secondaryBtn} title="Remove these questions and upload a new file" onClick={() => setReplacing(true)}>
           <RefreshCw size={16} /> Replace
         </button>
@@ -47,6 +52,7 @@ export function MockSubjectRow({ subject, isOpen, onChanged, onEdit, onDelete }:
         <ReplaceQuestionsDialog subject={subject} isOpen={isOpen} onClose={() => setReplacing(false)}
           onCleared={async () => { await onChanged(); setReplacing(false); setUploading(true); }} />
       )}
+      {viewing && <BankViewerModal examId={subject.id} title={subject.title} onClose={() => setViewing(false)} />}
       {uploading && (
         <QuestionUploadDialog examId={subject.id} title={subject.title}
           onClose={() => setUploading(false)} onDone={onChanged} />

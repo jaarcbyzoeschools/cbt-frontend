@@ -18,7 +18,6 @@ import {
   ArrowLeft,
   Award,
   Calendar,
-  CheckCircle2,
   Clock,
   Copy,
   Download,
@@ -48,7 +47,6 @@ import { ExamMonitorModal } from '../../../components/integrity/ExamMonitorModal
 import { QuestionUploadDialog } from './QuestionUploadDialog';
 import type {
   BatchResultsResponse,
-  PaperQuestion,
   TrainingBatch,
   TrainingCandidate,
   TrainingPaper,
@@ -74,6 +72,7 @@ import {
 } from './trainingUi';
 import { RetakePaperModal } from './RetakePaperModal';
 import { RetakeBadge } from '../../../components/resets/RetakeBadge';
+import { BankViewerModal } from '../../../components/question/bank/BankViewerModal';
 import { closedMessage } from '../../../components/resets/stillWriting';
 import { AwayLimitSelect } from '../../../components/integrity/AwayLimitSelect';
 
@@ -85,7 +84,6 @@ interface PapersResponse     { success: boolean; papers: TrainingPaper[] }
 interface PaperResponse      { success: boolean; paper: TrainingPaper }
 interface CandidatesResponse { success: boolean; candidates: TrainingCandidate[] }
 interface CandidateResponse  { success: boolean; candidate: TrainingCandidate }
-interface QuestionsResponse  { success: boolean; questions: PaperQuestion[] }
 interface UploadCandidatesResponse { success: boolean; created_count: number }
 interface UploadCandidatesError { row: number; errors: string[] }
 
@@ -110,7 +108,6 @@ function PapersTab({
   const [busy,      setBusy]      = useState<number | 'form' | 'copy' | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<TrainingPaper | null>(null);
   const [viewPaper, setViewPaper] = useState<TrainingPaper | null>(null);
-  const [questions, setQuestions] = useState<PaperQuestion[] | null>(null);
   const [clearTarget, setClearTarget] = useState<TrainingPaper | null>(null);
   const [copyOpen,  setCopyOpen]  = useState<boolean>(false);
   const [siblings,  setSiblings]  = useState<TrainingBatch[] | null>(null);
@@ -166,17 +163,7 @@ function PapersTab({
     }
   };
 
-  const showQuestions = async (p: TrainingPaper): Promise<void> => {
-    setViewPaper(p);
-    setQuestions(null);
-    try {
-      const res = await axiosInstance.get<QuestionsResponse>(`/api/training/papers/${p.id}/questions`);
-      setQuestions(res.data.questions);
-    } catch (err: unknown) {
-      notify({ type: 'error', message: apiError(err, 'Failed to load questions.') });
-      setViewPaper(null);
-    }
-  };
+  const showQuestions = (p: TrainingPaper): void => { setViewPaper(p); };
 
   const clearQuestions = async (): Promise<void> => {
     if (clearTarget === null) return;
@@ -308,7 +295,7 @@ function PapersTab({
                   <button type="button" className={iconBtn} title="Live monitor (who left the exam, locked)" onClick={() => setMonitorPaper(p)}>
                     <MonitorPlay size={16} />
                   </button>
-                  <button type="button" className={iconBtn} title="View questions" onClick={() => void showQuestions(p)}>
+                  <button type="button" className={iconBtn} title="View questions" onClick={() => showQuestions(p)}>
                     <Eye size={16} />
                   </button>
                   <button type="button" className={iconBtn} title="Edit paper"
@@ -368,42 +355,12 @@ function PapersTab({
       )}
 
       {viewPaper !== null && (
-        <Modal title={viewPaper.title} onClose={() => setViewPaper(null)} wide>
-          {questions === null ? (
-            <div className="flex items-center gap-2 text-[#6B8479]"><Loader2 size={16} className="animate-spin" /> Loading…</div>
-          ) : questions.length === 0 ? (
-            <p className="text-[#6B8479] text-base">No questions uploaded yet.</p>
-          ) : (
-            <div className="space-y-4">
-              <div className="flex items-center justify-between gap-3">
-                <p className="text-[#3D5347] text-base">{questions.length} question{questions.length === 1 ? '' : 's'}</p>
-                {viewPaper.submitted_count === 0 && viewPaper.in_progress_count === 0 && (
-                  <button type="button" className={`${secondaryBtn} !py-1.5 text-sm`} onClick={() => setClearTarget(viewPaper)}>
-                    <Trash2 size={14} /> Remove all questions
-                  </button>
-                )}
-              </div>
-              <ol className="space-y-3">
-                {questions.map((q, i) => (
-                  <li key={q.id} className="border border-[#D7F2E0] rounded-xl p-4">
-                    <p className="text-[#0B1F14] text-base font-semibold">{i + 1}. {q.question_text}</p>
-                    <ul className="mt-2 grid sm:grid-cols-2 gap-1.5">
-                      {(['A', 'B', 'C', 'D'] as const).map((opt) => {
-                        const text = q[`option_${opt.toLowerCase()}` as 'option_a' | 'option_b' | 'option_c' | 'option_d'];
-                        const correct = q.correct_option === opt;
-                        return (
-                          <li key={opt} className={`text-sm px-3 py-1.5 rounded-lg ${correct ? 'bg-[#E7FBEE] text-[#15803D] font-semibold' : 'text-[#3D5347]'}`}>
-                            {opt}. {text} {correct && <CheckCircle2 size={13} className="inline -mt-0.5" />}
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          )}
-        </Modal>
+        <BankViewerModal examId={viewPaper.id} title={viewPaper.title} onClose={() => setViewPaper(null)}
+          actions={viewPaper.submitted_count === 0 && viewPaper.in_progress_count === 0 && viewPaper.question_count > 0 ? (
+            <button type="button" className={`${secondaryBtn} !py-1.5 text-sm`} onClick={() => setClearTarget(viewPaper)}>
+              <Trash2 size={14} /> Remove all questions
+            </button>
+          ) : undefined} />
       )}
 
       {copyOpen && (

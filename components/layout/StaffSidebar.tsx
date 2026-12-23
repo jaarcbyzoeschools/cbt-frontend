@@ -46,6 +46,7 @@ import {
   PenLine,
   ClipboardCheck,
   Award,
+  Laptop,
   FileText,
   MessageSquareText,
 }                              from 'lucide-react';
@@ -90,50 +91,70 @@ export function useBranchContext(): Branch | null {
 //  NAV STRUCTURE
 // ================================================================
 
-interface NavItem    { label: string; path: string; icon: React.ReactNode }
+interface NavItem    { label: string; path: string; icon: React.ReactNode; roles?: ReadonlyArray<StaffRole> }
 interface NavSection { heading: string; roles: ReadonlyArray<StaffRole>; items: NavItem[] }
 
+const ADMINS: ReadonlyArray<StaffRole> = ['admin', 'super_admin'];
+
+// Grouped by the job, in the order the work happens. An item's own
+// roles (if any) narrow its section's roles.
 const NAV_SECTIONS: NavSection[] = [
   {
-    heading: 'System Management',
+    heading: 'Overview',
     roles  : ['super_admin'],
     items  : [
       { label: 'Dashboard',               path: '/dashboard/superadmin',          icon: <LayoutDashboard size={18} /> },
-      { label: 'Branch Campuses',         path: '/dashboard/superadmin/branches', icon: <GitBranch       size={18} /> },
-      { label: 'Administrator Accounts',  path: '/dashboard/superadmin/admins',   icon: <ShieldCheck     size={18} /> },
-      { label: 'Academic Period',         path: '/dashboard/superadmin/academic-period', icon: <Calendar size={18} /> },
-      { label: 'School Settings',         path: '/dashboard/superadmin/school-settings', icon: <Building2 size={18} /> },
-      { label: 'Report Settings',         path: '/dashboard/superadmin/report-settings', icon: <FileText  size={18} /> },
       { label: 'Institution Overview',    path: '/dashboard/superadmin/overview', icon: <BarChart3       size={18} /> },
     ],
   },
   {
-    heading: 'Branch Administration',
-    roles  : ['admin', 'super_admin'],
+    heading: 'School Setup',
+    roles  : ['super_admin'],
+    items  : [
+      { label: 'Branch Campuses',         path: '/dashboard/superadmin/branches', icon: <GitBranch       size={18} /> },
+      { label: 'Administrator Accounts',  path: '/dashboard/superadmin/admins',   icon: <ShieldCheck     size={18} /> },
+      { label: 'Academic Period',         path: '/dashboard/superadmin/academic-period', icon: <Calendar size={18} /> },
+      { label: 'Report Design',           path: '/dashboard/superadmin/report-design',   icon: <FileText size={18} /> },
+    ],
+  },
+  {
+    heading: 'Branch',
+    roles  : ADMINS,
     items  : [
       { label: 'Admin Dashboard',         path: '/dashboard/admin',               icon: <LayoutDashboard size={18} /> },
       { label: 'Teacher Accounts',        path: '/dashboard/admin/teachers',      icon: <UserCheck       size={18} /> },
       { label: 'Classes & Departments',   path: '/dashboard/admin/classes',       icon: <BookOpen        size={18} /> },
       { label: 'Class Arms',              path: '/dashboard/admin/arms',          icon: <Layers          size={18} /> },
-      { label: 'Data Completeness',       path: '/dashboard/admin/completeness', icon: <ClipboardCheck  size={18} /> },
-      { label: 'Training Courses',        path: '/dashboard/admin/training',      icon: <Award           size={18} /> },
+      { label: 'Data Completeness',       path: '/dashboard/admin/completeness',  icon: <ClipboardCheck  size={18} /> },
     ],
   },
   {
-    heading: 'Teaching Tools',
+    heading: 'Teaching',
     roles  : ['teacher', 'admin', 'super_admin'],
     items  : [
       { label: 'Teacher Dashboard',       path: '/dashboard/teacher',             icon: <LayoutDashboard size={18} /> },
       { label: 'Student Enrolment',       path: '/dashboard/teacher/students',    icon: <GraduationCap   size={18} /> },
       { label: 'Exams & Questions',       path: '/dashboard/teacher/exams',       icon: <ClipboardList   size={18} /> },
-      { label: 'Scoreboard & Reports',    path: '/dashboard/teacher/results',     icon: <BarChart3       size={18} /> },
-      { label: 'Question Analytics',    path: '/dashboard/teacher/analytics',     icon: <Target       size={18} /> },
-      { label: 'Enter Grades',          path: '/dashboard/teacher/grades',        icon: <PenLine      size={18} /> },
-      { label: 'Report Comments',       path: '/dashboard/teacher/report-comments', icon: <MessageSquareText size={18} /> },
-
+      { label: 'Exam Scoreboard',         path: '/dashboard/teacher/results',     icon: <BarChart3       size={18} /> },
+      { label: 'Question Analytics',      path: '/dashboard/teacher/analytics',   icon: <Target          size={18} /> },
     ],
   },
-
+  {
+    heading: 'End of Term',
+    roles  : ['teacher', 'admin', 'super_admin'],
+    items  : [
+      { label: 'Enter Grades',            path: '/dashboard/teacher/grades',          icon: <PenLine           size={18} /> },
+      { label: 'Report Comments',         path: '/dashboard/teacher/report-comments', icon: <MessageSquareText size={18} /> },
+      { label: 'Report Cards',            path: '/dashboard/admin/report-cards',      icon: <Award             size={18} />, roles: ADMINS },
+    ],
+  },
+  {
+    heading: 'Training',
+    roles  : ADMINS,
+    items  : [
+      { label: 'Training & JAMB Mock',    path: '/dashboard/admin/training',      icon: <Laptop          size={18} /> },
+    ],
+  },
 ];
 
 
@@ -431,7 +452,7 @@ export function StaffSidebar({
                 {section.heading}
               </p>
               <ul className="space-y-0.5">
-                {section.items.map((item) => (
+                {section.items.filter((item) => !item.roles || item.roles.includes(staffRole)).map((item) => (
                   <li key={item.path}>
                     <NavLink
                       to        = {item.path}

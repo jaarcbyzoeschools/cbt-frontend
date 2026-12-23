@@ -9,13 +9,14 @@ interface Props {
   readonly value   : GradeBand[];
   readonly onChange: (v: GradeBand[]) => void;
   readonly hint?   : string;
+  readonly n?      : number;
 }
 
-export function GradingScaleEditor({ value, onChange, hint }: Props): React.JSX.Element {
+export function GradingScaleEditor({ value, onChange, hint, n }: Props): React.JSX.Element {
   const ranges = bandRanges(value);
   const set = (band: GradeBand, patch: Partial<GradeBand>): void => onChange(value.map((b) => (b === band ? { ...b, ...patch } : b)));
   return (
-    <Card title="Grading scale" hint={hint ?? 'Every score gets the grade whose lowest % it reaches. The last grade must start at 0.'}>
+    <Card n={n} title="Grading scale" hint={hint ?? 'Every score gets the grade whose lowest % it reaches. The last grade must start at 0.'}>
       <div className="overflow-x-auto">
         <table className="w-full text-left text-base">
           <thead>

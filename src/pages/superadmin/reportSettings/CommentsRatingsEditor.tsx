@@ -6,10 +6,10 @@ import { Card, Problem, inputCls } from './ui';
 import { ListEditor } from './ListEditor';
 import { commentsProblem } from './checks';
 
-export function CommentsRatingsEditor({ value, onChange }: { readonly value: SchoolReportSettings; readonly onChange: (v: SchoolReportSettings) => void }): React.JSX.Element {
+export function CommentsRatingsEditor({ value, onChange, n }: { readonly value: SchoolReportSettings; readonly onChange: (v: SchoolReportSettings) => void; readonly n?: number }): React.JSX.Element {
   const label = (n: number, t: string): void => onChange({ ...value, rating_labels: { ...value.rating_labels, [String(n)]: t } });
   return (
-    <Card title="Comments and ratings" hint="Class teachers rate each student on these and can pick a ready comment, then edit it.">
+    <Card n={n} title="Comments and ratings" hint="Class teachers rate each student on these and can pick a ready comment, then edit it.">
       <div className="grid gap-6 lg:grid-cols-2">
         <ListEditor label="Affective traits" items={value.affective_traits} max={15} maxLength={40} placeholder="e.g. Punctuality"
           onChange={(l) => onChange({ ...value, affective_traits: l })} />

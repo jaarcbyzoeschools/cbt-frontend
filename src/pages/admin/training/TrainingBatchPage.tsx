@@ -1001,7 +1001,7 @@ export default function TrainingBatchPage(): React.JSX.Element {
     return (
       <div className="space-y-4">
         <button type="button" onClick={() => navigate('/dashboard/admin/training')} className="flex items-center gap-1.5 text-[#3D5347] text-sm font-semibold hover:text-[#15803D]">
-          <ArrowLeft size={16} /> Training Courses
+          <ArrowLeft size={16} /> Training &amp; JAMB Mock
         </button>
         <div className="flex items-center gap-3 bg-[#FEF2F2] border border-[#FCA5A5] rounded-xl px-5 py-4 text-[#991B1B]"><AlertCircle size={18} />{error}</div>
       </div>
@@ -1022,7 +1022,7 @@ export default function TrainingBatchPage(): React.JSX.Element {
   return (
     <div className="space-y-5">
       <button type="button" onClick={() => navigate('/dashboard/admin/training')} className="flex items-center gap-1.5 text-[#3D5347] text-sm font-semibold hover:text-[#15803D]">
-        <ArrowLeft size={16} /> Training Courses
+        <ArrowLeft size={16} /> Training &amp; JAMB Mock
       </button>
 
       <div className="flex flex-wrap items-start justify-between gap-4">

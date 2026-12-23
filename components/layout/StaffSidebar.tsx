@@ -46,6 +46,7 @@ import {
   PenLine,
   ClipboardCheck,
   Award,
+  FileText,
 }                              from 'lucide-react';
 
 import { useAuth }             from '../../src/context/AuthContext';
@@ -101,6 +102,7 @@ const NAV_SECTIONS: NavSection[] = [
       { label: 'Administrator Accounts',  path: '/dashboard/superadmin/admins',   icon: <ShieldCheck     size={18} /> },
       { label: 'Academic Period',         path: '/dashboard/superadmin/academic-period', icon: <Calendar size={18} /> },
       { label: 'School Settings',         path: '/dashboard/superadmin/school-settings', icon: <Building2 size={18} /> },
+      { label: 'Report Settings',         path: '/dashboard/superadmin/report-settings', icon: <FileText  size={18} /> },
       { label: 'Institution Overview',    path: '/dashboard/superadmin/overview', icon: <BarChart3       size={18} /> },
     ],
   },

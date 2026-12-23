@@ -255,7 +255,7 @@ export default function TrainingCoursesPage(): React.JSX.Element {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-[#0B1F14] text-2xl font-bold tracking-tight">Training Courses</h1>
+          <h1 className="text-[#0B1F14] text-2xl font-bold tracking-tight">Training &amp; JAMB Mock</h1>
           <p className="text-[#6B8479] text-base mt-1 max-w-2xl">
             CBT exams for training courses, taken by outside candidates (not school students).
             Results stay out of school scoreboards and report cards.

@@ -6,7 +6,26 @@ export interface GradeBand   { grade: string; min: number; remark: string }
 export interface Signature   { title: string; name: string; image_path: string | null }
 export interface MarksSplit  { test: number; exam: number; other: number }
 
+/** This report's own header; custom off = the school's details. */
+export interface ReportHeader {
+  custom   : boolean;
+  name     : string;
+  line     : string;   // printed at the bottom of the page
+  motto    : string;
+  address  : string;   // printed at the bottom of the page
+  logo_path: string | null;
+}
+
+/** Shared by every report (system_settings). */
+export interface SchoolDetails {
+  school_name      : string;
+  school_motto     : string;
+  board_affiliation: string;
+  school_address   : string;
+}
+
 export interface BaseReportSettings {
+  header     : ReportHeader;
   title      : string;
   watermark  : string;
   footer_note: string;

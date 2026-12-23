@@ -670,7 +670,7 @@ export default function SuperAdminHomePage(): React.JSX.Element {
             onClick = {() => navigate('/dashboard/superadmin/academic-period')}
           />
           <QuickAction
-            label   = "Scoreboard & Reports"
+            label   = "Exam Scoreboard"
             subtitle= "View and export student results"
             icon    = {<BarChart3    size={18} className="text-[#15803D]" />}
             iconCls = "bg-[#E7FBEE] border-[#86EFAC]"

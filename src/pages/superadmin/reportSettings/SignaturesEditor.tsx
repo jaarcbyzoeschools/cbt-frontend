@@ -9,6 +9,7 @@ interface Props {
   readonly value      : Signature[];
   readonly onChange   : (v: Signature[]) => void;
   readonly nameHint?  : string;
+  readonly n?         : number;
 }
 
 function SignatureRow({ s, onChange, onRemove, nameHint }: {
@@ -62,9 +63,9 @@ function SignatureRow({ s, onChange, onRemove, nameHint }: {
   );
 }
 
-export function SignaturesEditor({ value, onChange, nameHint }: Props): React.JSX.Element {
+export function SignaturesEditor({ value, onChange, nameHint, n }: Props): React.JSX.Element {
   return (
-    <Card title="Signatures" hint="Up to 2. One prints in the middle; two print left and right.">
+    <Card n={n} title="Signatures" hint="Up to 2. One prints in the middle; two print left and right.">
       {value.length === 0 && <p className="text-[#6B8479] text-sm">No signature line will be printed.</p>}
       {value.map((s, i) => (
         <SignatureRow key={i} s={s} nameHint={nameHint}

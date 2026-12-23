@@ -32,7 +32,6 @@ import {
 import axiosInstance from '../../api/axiosInstance';
 import { useAuth }   from '../../context/AuthContext';
 import type { Branch, ManualScoreEntry } from '../../types/exam';
-import ReportCardPanel from '../../../components/admin/ReportCardPanel';
 
 // ================================================================
 //  TYPES
@@ -458,7 +457,6 @@ export default function AdminHomePage(): React.JSX.Element {
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 const { count: pendingCount, refresh: refreshPendingCount } = usePendingManualCount();
 const [showApprovals, setShowApprovals] = useState<boolean>(false);
-const [showReportCards, setShowReportCards] = useState<boolean>(false);
 
   // ── Fetch ────────────────────────────────────────────────────
 
@@ -661,7 +659,7 @@ const [showReportCards, setShowReportCards] = useState<boolean>(false);
               subtitle= "Generate and approve class report cards"
               icon    = {<Award size={20} className="text-[#0369A1]" />}
               iconCls = "bg-[#EFF6FF] border-[#BAE6FD]"
-              onClick = {() => setShowReportCards(true)}
+              onClick = {() => navigate('/dashboard/admin/report-cards')}
             />
       </div>
 
@@ -774,11 +772,6 @@ const [showReportCards, setShowReportCards] = useState<boolean>(false);
   <ManualApprovalModal
     onClose    = {() => setShowApprovals(false)}
     onApproved = {() => void refreshPendingCount()}
-  />
-)}
-      {showReportCards && (
-  <ReportCardPanel
-    onClose = {() => setShowReportCards(false)}
   />
 )}
     </div>

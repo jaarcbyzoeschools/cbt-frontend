@@ -48,11 +48,11 @@ const AcademicPeriodPage   = React.lazy(
 const ReportCommentsPage   = React.lazy(
   () => import('./pages/ReportCommentsPage')
 );
-const ReportSettingsPage   = React.lazy(
-  () => import('./pages/superadmin/ReportSettingsPage')
+const ReportDesignPage     = React.lazy(
+  () => import('./pages/superadmin/ReportDesignPage')
 );
-const SchoolSettingsPage   = React.lazy(
-  () => import('./pages/superadmin/SchoolSettingsPage')
+const ReportCardsPage      = React.lazy(
+  () => import('./pages/admin/ReportCardsPage')
 );
 
 // -- Admin pages ------------------------------------------------------
@@ -237,13 +237,12 @@ export default function App(): React.JSX.Element {
                 element = {<AcademicPeriodPage />}
               />
               <Route
-                path    = "/dashboard/superadmin/school-settings"
-                element = {<SchoolSettingsPage />}
+                path    = "/dashboard/superadmin/report-design"
+                element = {<ReportDesignPage />}
               />
-              <Route
-                path    = "/dashboard/superadmin/report-settings"
-                element = {<ReportSettingsPage />}
-              />
+              {/* Old addresses: both now live on Report Design */}
+              <Route path="/dashboard/superadmin/school-settings" element={<Navigate to="/dashboard/superadmin/report-design" replace />} />
+              <Route path="/dashboard/superadmin/report-settings" element={<Navigate to="/dashboard/superadmin/report-design" replace />} />
               <Route                                                    
                 path    = "/dashboard/superadmin/overview"             
                 element = {<InstitutionOverviewPage />}               
@@ -273,6 +272,10 @@ export default function App(): React.JSX.Element {
                <Route
                 path    = "/dashboard/admin/completeness"
                 element = {<DataCompletenessPage />}
+              />
+              <Route
+                path    = "/dashboard/admin/report-cards"
+                element = {<ReportCardsPage />}
               />
               <Route
                 path    = "/dashboard/admin/training"

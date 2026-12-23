@@ -1,7 +1,7 @@
 // Load, save and preview Report Settings.
 import { useCallback, useEffect, useState } from 'react';
 import axiosInstance from '../../../api/axiosInstance';
-import type { AllReportSettings, ReportKind } from '../../../types/reportSettings';
+import type { AllReportSettings, ReportKind, SchoolDetails } from '../../../types/reportSettings';
 
 const msg = (e: unknown, fallback: string): string =>
   (e as { response?: { data?: { message?: string } } }).response?.data?.message ?? fallback;
@@ -29,10 +29,10 @@ export function useReportSettings() {
   };
 
   /** Opens a sample PDF drawn with the settings on screen. */
-  const preview = async <K extends ReportKind>(kind: K, value: AllReportSettings[K]): Promise<string | null> => {
+  const preview = async <K extends ReportKind>(kind: K, value: AllReportSettings[K], school?: SchoolDetails): Promise<string | null> => {
     const tab = window.open('', '_blank');
     try {
-      const r = await axiosInstance.post(`/api/superadmin/report-settings/${kind}/preview`, { settings: value }, { responseType: 'blob' });
+      const r = await axiosInstance.post(`/api/superadmin/report-settings/${kind}/preview`, { settings: value, school }, { responseType: 'blob' });
       const url = URL.createObjectURL(r.data as Blob);
       if (tab) tab.location.href = url; else window.location.href = url;
       return null;

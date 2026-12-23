@@ -51,6 +51,9 @@ const ReportCommentsPage   = React.lazy(
 const ReportDesignPage     = React.lazy(
   () => import('./pages/superadmin/ReportDesignPage')
 );
+const EmailSettingsPage    = React.lazy(
+  () => import('./pages/superadmin/EmailSettingsPage')
+);
 const ReportCardsPage      = React.lazy(
   () => import('./pages/admin/ReportCardsPage')
 );
@@ -239,6 +242,10 @@ export default function App(): React.JSX.Element {
               <Route
                 path    = "/dashboard/superadmin/report-design"
                 element = {<ReportDesignPage />}
+              />
+              <Route
+                path    = "/dashboard/superadmin/email-settings"
+                element = {<EmailSettingsPage />}
               />
               {/* Old addresses: both now live on Report Design */}
               <Route path="/dashboard/superadmin/school-settings" element={<Navigate to="/dashboard/superadmin/report-design" replace />} />

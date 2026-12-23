@@ -27,6 +27,7 @@ const PAGES: PageEntry[] = [
   { match: '/dashboard/superadmin/academic-period', title: 'Academic Period',        term: true  },
   { match: '/dashboard/superadmin/overview',        title: 'Institution Overview',   term: true  },
   { match: '/dashboard/superadmin/report-design',   title: 'Report Design',          term: false },
+  { match: '/dashboard/superadmin/email-settings',  title: 'Email Settings',         term: false },
   { match: '/dashboard/superadmin',                 title: 'Super Admin Dashboard',  term: true  },
   { match: '/dashboard/admin/training/batches/:id', title: 'Batch',                  term: false,
     parent: () => '/dashboard/admin/training' },

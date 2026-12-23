@@ -39,10 +39,12 @@ import {
   UserPlus,
   Users,
   MonitorPlay,
+  Mail,
 } from 'lucide-react';
 
 import axiosInstance from '../../../api/axiosInstance';
 import { MockBatchPanel } from './mock/MockBatchPanel';
+import { EmailResultsModal } from './email/EmailResultsModal';
 import { ExamMonitorModal } from '../../../components/integrity/ExamMonitorModal';
 import { QuestionUploadDialog } from './QuestionUploadDialog';
 import type {
@@ -724,6 +726,7 @@ function ResultsTab({
   batch, onReleaseChange, notify,
 }: { batch: TrainingBatch; onReleaseChange: () => void; notify: (t: Toast) => void }): React.JSX.Element {
   const [data,  setData]  = useState<BatchResultsResponse | null>(null);
+  const [emailing, setEmailing] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [busy,  setBusy]  = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<'position' | 'name'>('position');
@@ -794,6 +797,10 @@ function ResultsTab({
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
+        <button type="button" className={secondaryBtn} onClick={() => setEmailing(true)}>
+          <Mail size={16} /> Email results
+        </button>
+        {emailing && <EmailResultsModal batchId={batch.id} notify={notify} onClose={() => setEmailing(false)} />}
         <button type="button" className={secondaryBtn} disabled={busy === 'xlsx'}
           onClick={() => void download(`/api/training/batches/${batch.id}/results/export`, 'results.xlsx', 'xlsx')}>
           {busy === 'xlsx' ? <Loader2 size={16} className="animate-spin" /> : <FileSpreadsheet size={16} />} Export Excel

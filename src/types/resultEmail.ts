@@ -1,0 +1,31 @@
+// Emailing results to training and JAMB mock candidates.
+
+export type EmailState = 'sent' | 'waiting' | 'sending' | 'failed' | 'ready' | 'no_email' | 'no_result' | 'inactive';
+
+export interface EmailRow {
+  readonly candidate_id: number;
+  readonly full_name   : string;
+  readonly login_pin   : string;
+  readonly email       : string | null;
+  readonly score       : string | null;
+  readonly state       : EmailState;
+  readonly can_send    : boolean;
+  readonly last_error  : string | null;
+  readonly sent_at     : string | null;
+  readonly sent_to     : string | null;
+  readonly next_try_at : string | null;
+}
+
+export interface BatchEmails {
+  readonly released   : boolean;
+  readonly email_ready: boolean;
+  readonly rows       : EmailRow[];
+  readonly summary    : { candidates: number; sent: number; waiting: number; failed: number; ready: number; no_email: number; no_result: number };
+}
+
+export interface EmailAccount {
+  host: string; port: number; secure: boolean; user: string; password?: string;
+  from_name: string; from_email: string; has_password?: boolean;
+}
+export interface EmailTemplate { subject: string; body: string }
+export interface EmailTemplates { training: EmailTemplate; mock: EmailTemplate }

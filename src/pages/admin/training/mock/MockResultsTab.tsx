@@ -1,6 +1,7 @@
 // Results tab: four scores per candidate, total out of 400, rank, exports.
 import React, { useCallback, useEffect, useState } from 'react';
-import { Download, FileText, Loader2, RefreshCw } from 'lucide-react';
+import { Download, FileText, Loader2, Mail, RefreshCw } from 'lucide-react';
+import { EmailResultsModal } from '../email/EmailResultsModal';
 import axiosInstance from '../../../../api/axiosInstance';
 import type { MockResultsResponse } from '../../../../types/mock';
 import { apiError, apiErrorFromBlob, downloadFile, ordinal, secondaryBtn, type Toast } from '../trainingUi';
@@ -12,6 +13,7 @@ export function MockResultsTab({ batchId, notify }: Props): React.JSX.Element {
   const [data, setData] = useState<MockResultsResponse | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [busy, setBusy] = useState<string | null>(null);
+  const [emailing, setEmailing] = useState<boolean>(false);
 
   const load = useCallback(async (): Promise<void> => {
     setLoading(true);
@@ -52,7 +54,11 @@ export function MockResultsTab({ batchId, notify }: Props): React.JSX.Element {
           onClick={() => void download('pdf', `/api/mock/batches/${batchId}/statements`, 'Statements_of_Result.pdf')}>
           {busy === 'pdf' ? <Loader2 size={16} className="animate-spin" /> : <FileText size={16} />} All statements (PDF)
         </button>
+        <button type="button" className={secondaryBtn} disabled={sat.length === 0} onClick={() => setEmailing(true)}>
+          <Mail size={16} /> Email results
+        </button>
       </div>
+      {emailing && <EmailResultsModal batchId={batchId} notify={notify} onClose={() => setEmailing(false)} />}
 
       {rows.length === 0 && !loading && (
         <div className="bg-white border border-[#D7F2E0] rounded-2xl px-6 py-10 text-center text-[#6B8479]">No candidates yet.</div>

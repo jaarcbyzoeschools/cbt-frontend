@@ -39,12 +39,18 @@ export function MockReadinessBar({ batchId, readiness, notify, onChanged }: Prop
         <span className="text-[#6B8479] text-sm">{readiness.duration_minutes} minutes · 4 subjects · total 400</span>
         <div className="flex-1" />
         <button type="button" disabled={busy || (!readiness.is_open && !readiness.ready)}
+          title={!readiness.is_open && !readiness.ready ? 'Fix the problems listed in red first' : undefined}
           className={readiness.is_open ? secondaryBtn : primaryBtn} onClick={() => void toggle()}>
           {busy && <Loader2 size={16} className="animate-spin" />}
           {readiness.is_open ? 'Close mock' : 'Open mock'}
         </button>
       </div>
 
+      {!readiness.is_open && readiness.blockers.length > 0 && (
+        <p className="text-[#991B1B] text-base font-semibold">
+          The mock can't open yet. Fix {readiness.blockers.length === 1 ? 'this problem' : `these ${readiness.blockers.length} problems`} first:
+        </p>
+      )}
       {readiness.blockers.length > 0 && (
         <ul className="space-y-1">
           {readiness.blockers.map((b) => (

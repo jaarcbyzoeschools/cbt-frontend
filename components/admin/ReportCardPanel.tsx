@@ -15,13 +15,14 @@ import {
   Download,
   Edit3,
   Files,
+  Undo2,
 } from 'lucide-react';
 
 
 import axiosInstance from '../../src/api/axiosInstance';
 import { useAuth } from '../../src/context/AuthContext';
 import { useBranchContext } from '../layout/StaffSidebar';
-import ReportCardSummaryModal from './ReportCardSummaryModal';
+import { useNavigate } from 'react-router-dom';
 import type {
   ClassLevel,
   ActivePeriod,
@@ -59,7 +60,8 @@ export default function ReportCardPanel({ onClose }: ReportCardPanelProps): Reac
   // ── Phase 4: student data list + summary editor + PDF download ─
   const [summaries, setSummaries] = useState<ReportCardSummaryListItem[]>([]);
   const [isLoadingSummaries, setIsLoadingSummaries] = useState<boolean>(false);
-  const [editingStudent, setEditingStudent] = useState<ReportCardSummaryListItem | null>(null);
+  const navigate = useNavigate();
+  const [isUnapproving, setIsUnapproving] = useState<boolean>(false);
   const [downloadingId, setDownloadingId] = useState<number | null>(null);
 
   // ── Bulk download — NEW ─────────────────────────────────────────
@@ -280,6 +282,31 @@ export default function ReportCardPanel({ onClose }: ReportCardPanelProps): Reac
     }
   };
 
+  // ── Un-approve (to fix comments or scores) ───────────────────
+
+  const handleUnapprove = async (): Promise<void> => {
+    if (!period || selectedClassId === '' || branchId === null) return;
+    if (!window.confirm('Un-approve this class? Students will not be able to download their report cards until you approve again.')) return;
+    setIsUnapproving(true);
+    setError(null);
+    try {
+      await axiosInstance.post('/api/admin/report-cards/unapprove', {
+        academic_session: period.active_session, term: period.active_term, class_id: selectedClassId, branch_id: branchId,
+      });
+      await fetchStatus();
+    } catch (thrown: unknown) {
+      const err = thrown as { response?: { data?: { message?: string } } };
+      setError(err.response?.data?.message ?? 'Could not un-approve.');
+    } finally {
+      setIsUnapproving(false);
+    }
+  };
+
+  const openComments = (studentId?: number): void => {
+    if (selectedClassId === '') return;
+    navigate(`/dashboard/teacher/report-comments?class_id=${selectedClassId}${studentId ? `&student=${studentId}` : ''}`);
+  };
+
   useEffect((): (() => void) => {
     const h = (e: KeyboardEvent): void => { if (e.key === 'Escape') onClose(); };
     document.addEventListener('keydown', h);
@@ -426,9 +453,21 @@ export default function ReportCardPanel({ onClose }: ReportCardPanelProps): Reac
                 <AlertCircle size={16} className="text-[#92400E] flex-shrink-0 mt-0.5" />
                 <p className="text-[#92400E] text-sm">
                   This class's report cards are already approved. Regenerating will recompute
-                  scores from current data — re-approve afterward if anything changed.
+                  scores from current data — re-approve afterward if anything changed. To change
+                  comments or ratings, un-approve first.
                 </p>
               </div>
+            )}
+            {status?.approved === true && (
+              <button
+                type="button"
+                onClick={() => void handleUnapprove()}
+                disabled={!canAct || isUnapproving}
+                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-[#92400E] bg-white border border-[#FCD34D] hover:bg-[#FFFBEB] transition-colors disabled:opacity-50"
+              >
+                {isUnapproving ? <Loader2 size={15} className="animate-spin" /> : <Undo2 size={15} />}
+                Un-approve to make changes
+              </button>
             )}
 
             {/* Generate action */}
@@ -507,6 +546,14 @@ export default function ReportCardPanel({ onClose }: ReportCardPanelProps): Reac
               <div className="border-t border-[#D7F2E0] pt-4 space-y-3">
                 <div className="flex items-center justify-between gap-3 flex-wrap">
                   <p className="text-[#3D5347] text-sm font-semibold">Student Data & Downloads</p>
+                  <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => openComments()}
+                    className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-[#3D5347] bg-white border border-[#D7F2E0] hover:border-[#4AE17A] transition-colors"
+                  >
+                    <Edit3 size={13} /> Comments & ratings
+                  </button>
                   {status?.approved === true && (
                     <button
                       type="button"
@@ -519,6 +566,7 @@ export default function ReportCardPanel({ onClose }: ReportCardPanelProps): Reac
                         : <><Files size={13} /> Download All (PDF)</>}
                     </button>
                   )}
+                  </div>
                 </div>
 
                 {isLoadingSummaries ? (
@@ -550,7 +598,7 @@ export default function ReportCardPanel({ onClose }: ReportCardPanelProps): Reac
                           </div>
                           <button
                             type="button"
-                            onClick={() => setEditingStudent(s)}
+                            onClick={() => openComments(s.student_id)}
                             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-[#3D5347] bg-white border border-[#D7F2E0] hover:border-[#4AE17A] transition-colors flex-shrink-0"
                           >
                             <Edit3 size={12} />
@@ -581,15 +629,6 @@ export default function ReportCardPanel({ onClose }: ReportCardPanelProps): Reac
         </div>
       </div>
 
-      {editingStudent !== null && period !== null && (
-        <ReportCardSummaryModal
-          student={editingStudent}
-          academicSession={period.active_session}
-          term={period.active_term}
-          onClose={() => setEditingStudent(null)}
-          onSaved={() => void fetchSummaries()}
-        />
-      )}
     </>
   );
 }

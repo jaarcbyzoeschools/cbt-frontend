@@ -18,6 +18,10 @@ export interface SchoolReportSettings extends BaseReportSettings {
   next_term_begins: string | null;
   subjects_heading: string;
   sections        : { attendance: boolean; comments: boolean; ratings: boolean };
+  affective_traits  : string[];
+  psychomotor_traits: string[];
+  rating_labels     : Record<string, string>;
+  comment_bank      : { class_teacher: string[]; principal: string[] };
 }
 export interface TrainingReportSettings extends BaseReportSettings { scale: GradeBand[] }
 export interface MockReportSettings extends BaseReportSettings { score_note: string }

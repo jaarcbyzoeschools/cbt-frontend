@@ -47,6 +47,7 @@ import {
   ClipboardCheck,
   Award,
   FileText,
+  MessageSquareText,
 }                              from 'lucide-react';
 
 import { useAuth }             from '../../src/context/AuthContext';
@@ -128,6 +129,7 @@ const NAV_SECTIONS: NavSection[] = [
       { label: 'Scoreboard & Reports',    path: '/dashboard/teacher/results',     icon: <BarChart3       size={18} /> },
       { label: 'Question Analytics',    path: '/dashboard/teacher/analytics',     icon: <Target       size={18} /> },
       { label: 'Enter Grades',          path: '/dashboard/teacher/grades',        icon: <PenLine      size={18} /> },
+      { label: 'Report Comments',       path: '/dashboard/teacher/report-comments', icon: <MessageSquareText size={18} /> },
 
     ],
   },

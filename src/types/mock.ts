@@ -126,6 +126,7 @@ export interface MockAdminCandidate {
   readonly email         : string | null;
   readonly gender        : 'Male' | 'Female' | null;
   readonly is_active     : boolean;
+  readonly tutor_comment?: string | null;   // printed on their statement
   readonly sitting_status: MockSittingStatus;
   readonly reset_count?  : number;         // times their sitting was reset (retakes)
   readonly subjects      : { readonly exam_id: number; readonly title: string; readonly is_compulsory: boolean }[];

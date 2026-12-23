@@ -48,6 +48,7 @@ export interface TrainingCandidate {
   readonly email           : string | null;
   readonly gender          : 'Male' | 'Female' | null;
   readonly is_active       : boolean;
+  readonly tutor_comment?  : string | null;   // printed on their statement
   readonly created_at      : string;
   readonly papers_submitted: number;
   readonly paper_states?   : Readonly<Record<string, PaperState>>;   // per paper they touched

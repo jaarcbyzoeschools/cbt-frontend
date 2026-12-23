@@ -13,8 +13,9 @@ import { SignaturesEditor } from './reportSettings/SignaturesEditor';
 import { GradingScaleEditor } from './reportSettings/GradingScaleEditor';
 import { MarksSplitEditor } from './reportSettings/MarksSplitEditor';
 import { SchoolExtras } from './reportSettings/SchoolExtras';
+import { CommentsRatingsEditor } from './reportSettings/CommentsRatingsEditor';
 import { MockExtras } from './reportSettings/MockExtras';
-import { marksProblem, scaleProblem } from './reportSettings/checks';
+import { commentsProblem, marksProblem, scaleProblem } from './reportSettings/checks';
 
 const TABS: { key: ReportKind; label: string }[] = [
   { key: 'school',   label: 'School report card' },
@@ -24,7 +25,7 @@ const TABS: { key: ReportKind; label: string }[] = [
 
 function problemsOf(kind: ReportKind, d: AllReportSettings): string | null {
   if (d[kind].signatures.some((s) => s.title.trim() === '')) return 'Every signature needs a title.';
-  if (kind === 'school') return scaleProblem(d.school.scale) ?? marksProblem(d.school.marks);
+  if (kind === 'school') return scaleProblem(d.school.scale) ?? marksProblem(d.school.marks) ?? commentsProblem(d.school);
   if (kind === 'training') return scaleProblem(d.training.scale);
   return null;
 }
@@ -81,6 +82,7 @@ export default function ReportSettingsPage(): React.JSX.Element {
       {tab === 'school' && <>
         <GeneralFields value={draft.school} onChange={(v) => set('school', v)} />
         <SchoolExtras value={draft.school} onChange={(v) => set('school', v)} />
+        <CommentsRatingsEditor value={draft.school} onChange={(v) => set('school', v)} />
         <MarksSplitEditor value={draft.school.marks} onChange={(m) => set('school', { ...draft.school, marks: m })} />
         <GradingScaleEditor value={draft.school.scale} onChange={(s) => set('school', { ...draft.school, scale: s })} />
         <SignaturesEditor value={draft.school.signatures} onChange={(s) => set('school', { ...draft.school, signatures: s })}

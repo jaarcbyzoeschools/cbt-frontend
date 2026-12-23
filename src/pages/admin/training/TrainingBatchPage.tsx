@@ -88,9 +88,9 @@ interface UploadCandidatesResponse { success: boolean; created_count: number }
 interface UploadCandidatesError { row: number; errors: string[] }
 
 type PaperForm = { id: number | null; title: string; duration_minutes: string; total_questions_to_show: string; paper_order: string };
-type CandidateForm = { id: number | null; full_name: string; phone: string; email: string; gender: '' | 'Male' | 'Female'; is_active: boolean };
+type CandidateForm = { id: number | null; full_name: string; phone: string; email: string; gender: '' | 'Male' | 'Female'; is_active: boolean; tutor_comment: string };
 
-const emptyCandidate: CandidateForm = { id: null, full_name: '', phone: '', email: '', gender: '', is_active: true };
+const emptyCandidate: CandidateForm = { id: null, full_name: '', phone: '', email: '', gender: '', is_active: true, tutor_comment: '' };
 
 
 // ================================================================
@@ -503,7 +503,7 @@ function CandidatesTab({
     try {
       await axiosInstance.patch(`/api/training/candidates/${edit.id}`, {
         full_name: edit.full_name, phone: edit.phone, email: edit.email,
-        gender: edit.gender || null, is_active: edit.is_active,
+        gender: edit.gender || null, is_active: edit.is_active, tutor_comment: edit.tutor_comment,
       });
       await reload();
       notify({ type: 'success', message: 'Candidate updated.' });
@@ -635,7 +635,7 @@ function CandidatesTab({
                         <RotateCcw size={16} />
                       </button>
                       <button type="button" className={iconBtn} title="Edit"
-                        onClick={() => { setFormError(null); setEdit({ id: c.id, full_name: c.full_name, phone: c.phone ?? '', email: c.email ?? '', gender: c.gender ?? '', is_active: c.is_active }); }}>
+                        onClick={() => { setFormError(null); setEdit({ id: c.id, full_name: c.full_name, phone: c.phone ?? '', email: c.email ?? '', gender: c.gender ?? '', is_active: c.is_active, tutor_comment: c.tutor_comment ?? '' }); }}>
                         <Pencil size={16} />
                       </button>
                       <button type="button" className={dangerIconBtn} title="Remove" onClick={() => setDeleteTarget(c)}>
@@ -668,6 +668,9 @@ function CandidatesTab({
               </Field>
             </div>
             <Field label="Email"><input type="email" className={inputCls} value={edit.email} maxLength={150} onChange={(e) => setEdit({ ...edit, email: e.target.value })} /></Field>
+            <Field label="Tutor's comment (optional — printed on their statement)">
+              <textarea className={`${inputCls} resize-y`} rows={3} value={edit.tutor_comment} maxLength={600} onChange={(e) => setEdit({ ...edit, tutor_comment: e.target.value })} />
+            </Field>
             <Toggle checked={edit.is_active} onChange={(v) => setEdit({ ...edit, is_active: v })}
               label="Can log in" description="Turn off to block this PIN without losing their results." />
             {formError !== null && <p className="text-[#991B1B] text-base flex items-center gap-2"><AlertCircle size={16} />{formError}</p>}

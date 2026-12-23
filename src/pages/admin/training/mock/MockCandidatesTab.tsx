@@ -7,6 +7,7 @@ import {
 } from '../trainingUi';
 import { AddMockCandidateModal } from './AddMockCandidateModal';
 import { CandidateSubjectsModal } from './CandidateSubjectsModal';
+import { EditMockCandidateModal } from './EditMockCandidateModal';
 import { MockCandidateTable } from './MockCandidateTable';
 import { MockCandidateUpload } from './MockCandidateUpload';
 import { ResetSittingDialog } from './ResetSittingDialog';
@@ -23,6 +24,7 @@ export function MockCandidatesTab({ batchId, pool, candidates, notify, onChanged
   const [search, setSearch]   = useState<string>('');
   const [adding, setAdding]   = useState<boolean>(false);
   const [editing, setEditing] = useState<MockAdminCandidate | null>(null);
+  const [details, setDetails] = useState<MockAdminCandidate | null>(null);
   const [resetting, setResetting] = useState<MockAdminCandidate | null>(null);
 
   const shown = useMemo((): MockAdminCandidate[] => {
@@ -59,10 +61,13 @@ export function MockCandidatesTab({ batchId, pool, candidates, notify, onChanged
           {candidates.length === 0 ? 'No candidates yet.' : 'No candidate matches your search.'}
         </div>
       )}
-      {shown.length > 0 && <MockCandidateTable rows={shown} onSubjects={setEditing} onReset={setResetting} />}
+      {shown.length > 0 && <MockCandidateTable rows={shown} onEdit={setDetails} onSubjects={setEditing} onReset={setResetting} />}
 
       {adding && pool !== null && (
         <AddMockCandidateModal batchId={batchId} pool={pool} notify={notify} onClose={() => setAdding(false)} onSaved={onChanged} />
+      )}
+      {details !== null && (
+        <EditMockCandidateModal candidate={details} notify={notify} onClose={() => setDetails(null)} onSaved={onChanged} />
       )}
       {editing !== null && pool !== null && (
         <CandidateSubjectsModal candidate={editing} pool={pool} notify={notify} onClose={() => setEditing(null)} onSaved={onChanged} />

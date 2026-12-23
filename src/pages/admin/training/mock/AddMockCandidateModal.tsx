@@ -18,6 +18,7 @@ export function AddMockCandidateModal({ batchId, pool, notify, onClose, onSaved 
   const [name, setName]     = useState<string>('');
   const [gender, setGender] = useState<string>('');
   const [phone, setPhone]   = useState<string>('');
+  const [email, setEmail]   = useState<string>('');
   const [chosen, setChosen] = useState<number[]>([]);
   const [busy, setBusy]     = useState<boolean>(false);
   const [error, setError]   = useState<string | null>(null);
@@ -29,7 +30,7 @@ export function AddMockCandidateModal({ batchId, pool, notify, onClose, onSaved 
     try {
       const created = await axiosInstance.post<{ candidate: { id: number; login_pin: string } }>(
         `/api/training/batches/${batchId}/candidates`,
-        { full_name: name, gender: gender || null, phone: phone || null });
+        { full_name: name, gender: gender || null, phone: phone || null, email: email.trim() || null });
       createdId = created.data.candidate.id;
       await axiosInstance.put(`/api/mock/candidates/${createdId}/subjects`, { exam_ids: chosen });
       await onSaved();
@@ -58,6 +59,7 @@ export function AddMockCandidateModal({ batchId, pool, notify, onClose, onSaved 
           </Field>
           <Field label="Phone (optional)"><input className={inputCls} value={phone} maxLength={30} onChange={(e) => setPhone(e.target.value)} /></Field>
         </div>
+        <Field label="Email (optional)"><input type="email" className={inputCls} value={email} maxLength={150} onChange={(e) => setEmail(e.target.value)} /></Field>
         <div>
           <p className="text-[#3D5347] text-sm font-semibold mb-1.5">Subjects</p>
           <SubjectPicker pool={pool} chosen={chosen} onChange={setChosen} />

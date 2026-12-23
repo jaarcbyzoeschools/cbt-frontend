@@ -47,6 +47,7 @@ import {
   ClipboardCheck,
   Award,
   Laptop,
+  Mail,
   FileText,
   MessageSquareText,
 }                              from 'lucide-react';
@@ -115,6 +116,7 @@ const NAV_SECTIONS: NavSection[] = [
       { label: 'Administrator Accounts',  path: '/dashboard/superadmin/admins',   icon: <ShieldCheck     size={18} /> },
       { label: 'Academic Period',         path: '/dashboard/superadmin/academic-period', icon: <Calendar size={18} /> },
       { label: 'Report Design',           path: '/dashboard/superadmin/report-design',   icon: <FileText size={18} /> },
+      { label: 'Email Settings',          path: '/dashboard/superadmin/email-settings',  icon: <Mail     size={18} /> },
     ],
   },
   {

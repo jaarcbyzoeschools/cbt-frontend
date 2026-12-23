@@ -109,12 +109,12 @@ export default function ReportSettingsPage(): React.JSX.Element {
           className="inline-flex items-center gap-2 text-sm font-semibold text-[#6B8479] hover:text-[#3D5347]"><RotateCcw size={14} /> Back to defaults</button>
         {changed && <span className="text-sm text-[#92400E]">Unsaved changes</span>}
         <span className="ml-auto" />
-        {tab !== 'school' && (
-          <button type="button" disabled={busy !== null || problem !== null} onClick={() => void doPreview()}
-            className="inline-flex items-center gap-2 rounded-xl border border-[#D7F2E0] bg-white px-4 py-2.5 text-base font-semibold text-[#15803D] hover:border-[#4AE17A] disabled:opacity-50">
-            {busy === 'preview' ? <Loader2 size={16} className="animate-spin" /> : <Eye size={16} />} Preview with a sample student
-          </button>
-        )}
+        <button type="button" disabled={busy !== null || problem !== null} onClick={() => void doPreview()}
+          title={tab === 'school' ? 'Uses a student from the most recently approved class' : undefined}
+          className="inline-flex items-center gap-2 rounded-xl border border-[#D7F2E0] bg-white px-4 py-2.5 text-base font-semibold text-[#15803D] hover:border-[#4AE17A] disabled:opacity-50">
+          {busy === 'preview' ? <Loader2 size={16} className="animate-spin" /> : <Eye size={16} />}
+          {tab === 'school' ? ' Preview with a real student' : ' Preview with a sample student'}
+        </button>
         <button type="button" disabled={busy !== null || problem !== null || !changed} onClick={() => void doSave()}
           className="inline-flex items-center gap-2 rounded-xl bg-[#4AE17A] px-6 py-2.5 text-base font-bold text-[#0B1F14] hover:bg-[#22B85C] disabled:opacity-50">
           {busy === 'save' ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />} Save

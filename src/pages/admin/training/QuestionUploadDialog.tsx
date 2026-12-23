@@ -1,9 +1,11 @@
 // Upload questions (Excel + optional pictures) to one paper / subject.
+// "Check file" shows every question first; Save does the real upload.
 import React, { useState } from 'react';
-import { AlertCircle, CheckCircle2, Download, Upload } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Download, Eye } from 'lucide-react';
 import { describeProblems, uploadQuestionBank, type QuestionBankUploadResult, type UploadStage } from '../../../api/questionBankUpload';
 import { QuestionUploadFields } from '../../../components/question/QuestionUploadFields';
 import { UploadStageText } from '../../../components/question/UploadStageText';
+import { BankPreviewModal } from '../../../components/question/bank/BankPreviewModal';
 import { apiError, Modal, primaryBtn, secondaryBtn } from './trainingUi';
 
 interface Props {
@@ -19,6 +21,7 @@ export function QuestionUploadDialog({ examId, title, onClose, onDone }: Props):
   const [stage, setStage]       = useState<UploadStage | null>(null);
   const [result, setResult]     = useState<QuestionBankUploadResult | null>(null);
   const [error, setError]       = useState<string | null>(null);
+  const [checking, setChecking] = useState<boolean>(false);
   const busy = stage !== null;
 
   const send = async (): Promise<void> => {
@@ -67,12 +70,17 @@ export function QuestionUploadDialog({ examId, title, onClose, onDone }: Props):
         <div className="flex justify-end gap-3">
           <button type="button" className={secondaryBtn} disabled={busy} onClick={onClose}>{result && !error ? 'Done' : 'Cancel'}</button>
           {(result === null || error !== null) && (
-            <button type="button" className={primaryBtn} disabled={busy || excel === null} onClick={() => void send()}>
-              <Upload size={16} /> Upload
+            <button type="button" className={primaryBtn} disabled={busy || excel === null} onClick={() => { setError(null); setChecking(true); }}>
+              <Eye size={16} /> Check file
             </button>
           )}
         </div>
       </div>
+      {checking && excel !== null && (
+        <BankPreviewModal examId={examId} title={title} excel={excel} pictures={pictures}
+          onBack={() => setChecking(false)}
+          onSave={async () => { await send(); setChecking(false); }} />
+      )}
     </Modal>
   );
 }

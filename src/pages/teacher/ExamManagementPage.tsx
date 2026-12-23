@@ -42,6 +42,7 @@ import {
   Tag,
   Award,
   Lock,
+  Eye,
 }                        from 'lucide-react';
 
 import { describeProblems, uploadQuestionBank, type QuestionBankUploadResult, type UploadStage } from '../../api/questionBankUpload';
@@ -50,6 +51,8 @@ import { UploadStageText } from '../../components/question/UploadStageText';
 import { ExamMonitorModal } from '../../components/integrity/ExamMonitorModal';
 import { closedMessage } from '../../components/resets/stillWriting';
 import { AwayLimitSelect } from '../../components/integrity/AwayLimitSelect';
+import { BankPreviewModal } from '../../components/question/bank/BankPreviewModal';
+import { BankViewerModal } from '../../components/question/bank/BankViewerModal';
 import axiosInstance               from '../../api/axiosInstance';
 import { useAuth }                 from '../../context/AuthContext';
 import { useCurriculumConstraint } from '../../hooks/useCurriculumConstraint';
@@ -1010,6 +1013,8 @@ function QuestionBankPanel({
   const [uploadPictures, setUploadPictures] = useState<File[]>([]);
   const [uploadStage,  setUploadStage]  = useState<UploadStage | null>(null);
   const [isDragOver,   setIsDragOver]   = useState<boolean>(false);
+  const [checking,     setChecking]     = useState<boolean>(false);   // preview before saving
+  const [viewing,      setViewing]      = useState<boolean>(false);   // saved questions
   const fileRef = useRef<HTMLInputElement>(null);
 
   const VALID_OPTIONS = ['A', 'B', 'C', 'D'];
@@ -1090,6 +1095,12 @@ function QuestionBankPanel({
 
   return (
     <div className="bg-[#F4FBF6] border-t border-[#D7F2E0]">
+      {checking && uploadFile !== null && (
+        <BankPreviewModal examId={exam.exam_id} title={exam.exam_title} excel={uploadFile} pictures={uploadPictures}
+          onBack={() => setChecking(false)}
+          onSave={async () => { await handleBulkUpload(); setChecking(false); }} />
+      )}
+      {viewing && <BankViewerModal examId={exam.exam_id} title={exam.exam_title} onClose={() => setViewing(false)} />}
 
       <div className="flex items-center gap-3 px-6 py-3.5 border-b border-[#D7F2E0]">
         <BookOpen size={15} className="text-[#15803D]" />
@@ -1100,6 +1111,12 @@ function QuestionBankPanel({
         <span className="ml-auto px-3 py-0.5 rounded-full bg-[#E7FBEE] text-[#15803D] text-sm font-semibold border border-[#86EFAC]">
           {exam.question_count} / {exam.total_questions_to_show} questions
         </span>
+        {exam.question_count > 0 && (
+          <button type="button" onClick={() => setViewing(true)}
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#15803D] hover:underline">
+            <Eye size={14} /> View questions
+          </button>
+        )}
       </div>
 
       <div className="flex border-b border-[#D7F2E0]">
@@ -1293,13 +1310,13 @@ function QuestionBankPanel({
               </button>
               <button
                 type      = "button"
-                onClick   = {() => void handleBulkUpload()}
+                onClick   = {() => { setUploadResult(null); setChecking(true); }}
                 disabled  = {isUploading}
                 className = "flex items-center gap-2 px-5 py-2.5 rounded-xl text-base font-bold text-[#0B1F14] bg-[#4AE17A] hover:bg-[#22B85C] transition-colors disabled:opacity-50"
               >
                 {isUploading
                   ? <><Loader2 size={15} className="animate-spin" /> Uploading…</>
-                  : <><Upload size={15} /> Upload Questions</>
+                  : <><Eye size={15} /> Check file</>
                 }
               </button>
             </div>

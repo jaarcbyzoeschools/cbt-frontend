@@ -32,39 +32,17 @@ import {
   WifiOff,
   Building2,
   BookOpen,
+  ArrowLeft,
+  ChevronRight,
+  Layers,
 }                          from 'lucide-react';
 
 import type { StaffRole, StaffProfileExtended } from '../../src/types/auth';
 import { useAuth } from '../../src/context/AuthContext';
 import axiosInstance       from '../../src/api/axiosInstance';
-import { useLocation, useNavigate } from 'react-router-dom';
-
-
-// ── PAGE TITLE MAP ────────────────────────────────────────────────
-
-interface TitleEntry { match: string; title: string }
-
-const PAGE_TITLES: TitleEntry[] = [
-  { match: '/dashboard/superadmin/branches',         title: 'Branch Management'         },
-  { match: '/dashboard/superadmin/admins',           title: 'Administrator Accounts'    },
-  { match: '/dashboard/superadmin/academic-period',  title: 'Academic Period'           },
-  { match: '/dashboard/superadmin/overview',         title: 'Institution Overview'      },
-  { match: '/dashboard/superadmin',                  title: 'Super Admin Dashboard'     },
-  { match: '/dashboard/admin/teachers',              title: 'Teacher Accounts'          },
-  { match: '/dashboard/admin/classes',               title: 'Classes & Departments'     },
-  { match: '/dashboard/admin',                       title: 'Branch Admin Dashboard'    },
-  { match: '/dashboard/teacher/students',            title: 'Student Enrolment'         },
-  { match: '/dashboard/teacher/exams',               title: 'Exams & Question Banks'    },
-  { match: '/dashboard/teacher/results',             title: 'Scoreboard & Reports'      },
-  { match: '/dashboard/teacher/analytics',           title: 'Question Analytics'        },
-  { match: '/dashboard/teacher',                     title: 'Teacher Dashboard'         },
-  { match: '/dashboard/account',                     title: 'My Account'                },
-  { match: '/dashboard/settings',                    title: 'Account Settings'          },
-];
-
-function resolvePageTitle(pathname: string): string {
-  return PAGE_TITLES.find((e) => pathname.startsWith(e.match))?.title ?? 'Dashboard';
-}
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { batchIdOf, placeOf } from './pageMap';
+import { useBatchLabel } from './useBatchLabel';
 
 
 // ── ROLE LABELS ───────────────────────────────────────────────────
@@ -205,7 +183,9 @@ export function TopHeader({ onMenuClick }: TopHeaderProps): React.JSX.Element {
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const staffRole = role as StaffRole | null;
-  const pageTitle = resolvePageTitle(location.pathname);
+  const place = staffRole !== null ? placeOf(location.pathname, location.search, staffRole) : null;
+  const batchLabel = useBatchLabel(batchIdOf(location.pathname));
+  const pageTitle = batchLabel?.batch ?? place?.title ?? 'Dashboard';
   const navigate = useNavigate();
 
   useEffect((): (() => void) => {
@@ -215,8 +195,6 @@ export function TopHeader({ onMenuClick }: TopHeaderProps): React.JSX.Element {
         setDropdownOpen(false);
       }
     };
-    console.log(staffUser)
-    console.log("we are live")
 
     document.addEventListener('mousedown', h);
     return (): void => document.removeEventListener('mousedown', h);
@@ -263,7 +241,25 @@ export function TopHeader({ onMenuClick }: TopHeaderProps): React.JSX.Element {
 
         <div className="hidden lg:block w-px h-6 bg-[#D7F2E0]" />
 
+        {/* Back: one level up (not the browser's history) */}
+        {place?.back && (
+          <Link to={place.back} aria-label="Back" title="Back"
+            className="flex-shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-[#D7F2E0] px-2.5 py-1.5 text-sm font-semibold text-[#3D5347] hover:border-[#4AE17A] hover:text-[#15803D] transition-colors">
+            <ArrowLeft size={16} /><span className="hidden sm:inline">Back</span>
+          </Link>
+        )}
+
         <div className="min-w-0">
+          {place !== null && place.trail.length > 0 && (
+            <nav aria-label="You are here" className="hidden md:flex items-center gap-1 text-xs text-[#6B8479] leading-tight">
+              {place.trail.map((c) => (
+                <React.Fragment key={c.label}>
+                  {c.to ? <Link to={c.to} className="hover:text-[#15803D] hover:underline truncate">{c.label}</Link> : <span>{c.label}</span>}
+                  <ChevronRight size={12} className="flex-shrink-0" />
+                </React.Fragment>
+              ))}
+            </nav>
+          )}
           <h1 className="text-[#0B1F14] text-lg font-bold truncate leading-tight">
             {pageTitle}
           </h1>
@@ -274,12 +270,7 @@ export function TopHeader({ onMenuClick }: TopHeaderProps): React.JSX.Element {
           
             <p className="text-[#6B8479] text-sm flex items-center gap-1.5 mt-0.5">
               <Building2 size={12} />
-             <span>
-                Branch ID {staffUser.branch_id}
-                {branchName !== null && (
-                  <span className="text-[#3D5347] font-medium"> — {branchName} Campus</span>
-                )}
-    </span>
+              <span className="text-[#3D5347] font-medium">{branchName ?? 'Your branch'}</span>
             </p>
             
           )}
@@ -293,7 +284,17 @@ export function TopHeader({ onMenuClick }: TopHeaderProps): React.JSX.Element {
         {/* Active academic period pill — stays amber, deliberately
             distinct from the brand green so it reads as neutral
             information, not an action or status indicator.      */}
-        {activePeriod !== null ? (
+        {/* Training pages: which batch, instead of the school term */}
+        {batchLabel !== null && (
+          <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-semibold bg-[#EFF6FF] border border-[#BAE6FD] text-[#0369A1] max-w-[22rem]"
+            title={`${batchLabel.course} · ${batchLabel.batch}`}>
+            <Layers size={14} className="flex-shrink-0" />
+            <span className="hidden lg:inline truncate">{batchLabel.course}</span>
+            <span className="hidden lg:inline text-[#BAE6FD]">·</span>
+            <span className="truncate">{batchLabel.batch}</span>
+          </div>
+        )}
+        {place?.term === false ? null : activePeriod !== null ? (
           <div
             className = "hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-semibold bg-[#FFFBEB] border border-[#FCD34D] text-[#92400E]"
             title     = {`Active academic period: ${activePeriod.display}`}
@@ -311,7 +312,7 @@ export function TopHeader({ onMenuClick }: TopHeaderProps): React.JSX.Element {
           <div className="hidden sm:block h-8 w-36 bg-[#F4FBF6] rounded-lg animate-pulse" />
         )}
 
-        <div className="hidden sm:block w-px h-6 bg-[#D7F2E0]" />
+        {(batchLabel !== null || place?.term !== false) && <div className="hidden sm:block w-px h-6 bg-[#D7F2E0]" />}
 
         {/* Server status pill */}
         <div

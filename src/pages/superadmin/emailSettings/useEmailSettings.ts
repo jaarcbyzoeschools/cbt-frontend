@@ -5,7 +5,7 @@ import type { EmailAccount, EmailTemplates } from '../../../types/resultEmail';
 
 const msg = (e: unknown, f: string): string => (e as { response?: { data?: { message?: string } } }).response?.data?.message ?? f;
 
-interface Loaded { accounts: EmailAccount[]; templates: EmailTemplates; template_defaults: EmailTemplates; placeholders: string[] }
+interface Loaded { accounts: EmailAccount[]; templates: EmailTemplates; template_defaults: EmailTemplates; placeholders: string[]; schedule_placeholders: string[] }
 
 export function useEmailSettings() {
   const [saved, setSaved] = useState<Loaded | null>(null);

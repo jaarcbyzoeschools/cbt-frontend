@@ -47,6 +47,7 @@ import axiosInstance from '../../../api/axiosInstance';
 import { MockBatchPanel } from './mock/MockBatchPanel';
 import { EmailResultsModal } from './email/EmailResultsModal';
 import { MoveCandidatesModal } from './move/MoveCandidatesModal';
+import { ExamDateBar } from './examDate/ExamDateBar';
 import { ExamMonitorModal } from '../../../components/integrity/ExamMonitorModal';
 import { QuestionUploadDialog } from './QuestionUploadDialog';
 import type {
@@ -1066,6 +1067,8 @@ export default function TrainingBatchPage(): React.JSX.Element {
           </button>
         </div>
       </div>
+
+      <ExamDateBar batch={batch} notify={notify} onSaved={() => void loadBatch()} />
 
       {batch.batch_type === 'jamb_mock' ? (
         <MockBatchPanel batch={batch} notify={notify} />

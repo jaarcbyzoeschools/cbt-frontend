@@ -10,6 +10,7 @@ const LOOK: Record<EmailState, { label: string; cls: string }> = {
   no_email : { label: 'No email',      cls: 'bg-[#FFFBEB] border-[#FCD34D] text-[#92400E]' },
   no_result: { label: 'Did not sit',   cls: 'bg-[#F8FAFC] border-[#E2E8F0] text-[#6B8479]' },
   inactive : { label: 'Deactivated',   cls: 'bg-[#F8FAFC] border-[#E2E8F0] text-[#6B8479]' },
+  outdated : { label: 'Old date sent', cls: 'bg-[#FFFBEB] border-[#FCD34D] text-[#92400E]' },
 };
 
 export function EmailStateChip({ state }: { readonly state: EmailState }): React.JSX.Element {

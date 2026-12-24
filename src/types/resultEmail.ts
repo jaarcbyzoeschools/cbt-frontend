@@ -1,6 +1,7 @@
 // Emailing results to training and JAMB mock candidates.
 
-export type EmailState = 'sent' | 'waiting' | 'sending' | 'failed' | 'ready' | 'no_email' | 'no_result' | 'inactive';
+export type EmailKind = 'result' | 'schedule';
+export type EmailState = 'sent' | 'waiting' | 'sending' | 'failed' | 'ready' | 'no_email' | 'no_result' | 'inactive' | 'outdated';
 
 export interface EmailRow {
   readonly candidate_id: number;
@@ -14,10 +15,14 @@ export interface EmailRow {
   readonly sent_at     : string | null;
   readonly sent_to     : string | null;
   readonly next_try_at : string | null;
+  readonly reminder?   : 'waiting' | 'sending' | 'sent' | 'failed' | null;
+  readonly reminder_at?: string | null;
 }
 
 export interface BatchEmails {
+  readonly kind       : EmailKind;
   readonly released   : boolean;
+  readonly exam       : { date: string | null; time: string | null; venue: string | null; reminders_on: boolean; date_text: string; time_text: string };
   readonly email_ready: boolean;
   readonly password_unreadable?: boolean;
   readonly daily_limit?: number;
@@ -25,7 +30,7 @@ export interface BatchEmails {
   readonly account_label: string;
   readonly accounts    : { id: number; label: string; from_email: string; is_default: boolean; ready: boolean }[];
   readonly rows       : EmailRow[];
-  readonly summary    : { candidates: number; sent: number; waiting: number; failed: number; ready: number; no_email: number; no_result: number };
+  readonly summary    : { candidates: number; sent: number; waiting: number; failed: number; ready: number; no_email: number; no_result: number; outdated: number };
 }
 
 export interface EmailAccount {
@@ -35,4 +40,4 @@ export interface EmailAccount {
   has_password?: boolean; password_unreadable?: boolean;
 }
 export interface EmailTemplate { subject: string; body: string }
-export interface EmailTemplates { training: EmailTemplate; mock: EmailTemplate }
+export interface EmailTemplates { training: EmailTemplate; mock: EmailTemplate; schedule: EmailTemplate; reminder: EmailTemplate; reminder_time: string }

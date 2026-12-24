@@ -33,6 +33,10 @@ export interface TrainingBatch {
   readonly away_limit_seconds?: number;   // one trip away this long locks it (0 = off)
   readonly results_released   : boolean;
   readonly results_released_at: string | null;
+  readonly exam_date?         : string | null;   // YYYY-MM-DD
+  readonly exam_time?         : string | null;   // HH:MM[:SS]
+  readonly exam_venue?        : string | null;
+  readonly reminders_on?      : boolean;
   readonly created_at         : string;
   readonly candidate_count    : number;
   readonly paper_count        : number;

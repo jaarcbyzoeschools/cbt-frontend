@@ -1,36 +1,58 @@
-// The wording of the result email, for training and for the JAMB mock.
+// The wording of each email: results (JAMB mock, training), the exam
+// date, and the reminder the day before (with the time it goes out).
 import React, { useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import type { EmailTemplates } from '../../../types/resultEmail';
 import { Card, Field, inputCls } from '../reportSettings/ui';
 
+type Kind = 'mock' | 'training' | 'schedule' | 'reminder';
+
 interface Props {
-  readonly value      : EmailTemplates;
-  readonly defaults   : EmailTemplates;
-  readonly placeholders: string[];
-  readonly onChange   : (v: EmailTemplates) => void;
+  readonly value              : EmailTemplates;
+  readonly defaults           : EmailTemplates;
+  readonly placeholders       : string[];
+  readonly schedulePlaceholders: string[];
+  readonly onChange           : (v: EmailTemplates) => void;
 }
 
+const TABS: { key: Kind; label: string; hint: string }[] = [
+  { key: 'mock',     label: 'JAMB mock result', hint: 'The Statement of Result is attached as a PDF.' },
+  { key: 'training', label: 'Training result',  hint: 'The Statement of Result is attached as a PDF.' },
+  { key: 'schedule', label: 'Exam date',        hint: 'Sent from "Email exam date" on a batch. Training and JAMB mock use the same wording.' },
+  { key: 'reminder', label: 'Reminder',         hint: 'Sent automatically the day before the exam, to batches with reminders on.' },
+];
+
 const HINTS: Record<string, string> = {
-  '{name}': "candidate's name", '{course}': 'course', '{batch}': 'batch', '{score}': 'average % (training) or total /400 (mock)', '{school}': 'school name',
+  '{name}': "candidate's name", '{course}': 'course', '{batch}': 'batch', '{score}': 'average % (training) or total /400 (mock)',
+  '{school}': 'school name', '{date}': 'exam date, e.g. Saturday, 9 January 2027', '{time}': 'start time, e.g. 9:00 am',
+  '{venue}': 'venue', '{pin}': "candidate's login PIN",
 };
 
-export function MessageCard({ value, defaults, placeholders, onChange }: Props): React.JSX.Element {
-  const [kind, setKind] = useState<'training' | 'mock'>('mock');
+export function MessageCard({ value, defaults, placeholders, schedulePlaceholders, onChange }: Props): React.JSX.Element {
+  const [kind, setKind] = useState<Kind>('mock');
   const t = value[kind];
+  const tab = TABS.find((x) => x.key === kind)!;
+  const words = kind === 'schedule' || kind === 'reminder' ? schedulePlaceholders : placeholders;
   const set = (p: Partial<typeof t>): void => onChange({ ...value, [kind]: { ...t, ...p } });
   return (
-    <Card n={3} title="The message" hint="The Statement of Result is attached as a PDF.">
-      <div className="flex gap-2">
-        {(['mock', 'training'] as const).map((k) => (
-          <button key={k} type="button" onClick={() => setKind(k)}
-            className={`rounded-full border px-4 py-1.5 text-sm font-semibold ${kind === k ? 'border-[#4AE17A] bg-[#E7FBEE] text-[#15803D]' : 'border-[#D7F2E0] bg-white text-[#3D5347]'}`}>
-            {k === 'mock' ? 'JAMB mock' : 'Training'}
+    <Card n={3} title="The messages" hint={tab.hint}>
+      <div className="flex flex-wrap gap-2">
+        {TABS.map((k) => (
+          <button key={k.key} type="button" onClick={() => setKind(k.key)}
+            className={`rounded-full border px-4 py-1.5 text-sm font-semibold ${kind === k.key ? 'border-[#4AE17A] bg-[#E7FBEE] text-[#15803D]' : 'border-[#D7F2E0] bg-white text-[#3D5347]'}`}>
+            {k.label}
           </button>
         ))}
         <button type="button" onClick={() => onChange({ ...value, [kind]: { ...defaults[kind] } })}
           className="ml-auto inline-flex items-center gap-1.5 text-sm font-semibold text-[#6B8479] hover:text-[#3D5347]"><RotateCcw size={14} /> Back to default</button>
       </div>
+      {kind === 'reminder' && (
+        <div className="max-w-xs">
+          <Field label="Reminders go out at" hint="The day before the exam (server time).">
+            <input type="time" className={inputCls} value={value.reminder_time} onChange={(e) => onChange({ ...value, reminder_time: e.target.value || '16:00' })} />
+          </Field>
+        </div>
+      )}
       <Field label="Subject">
         <input className={inputCls} value={t.subject} maxLength={200} onChange={(e) => set({ subject: e.target.value })} />
       </Field>
@@ -39,7 +61,7 @@ export function MessageCard({ value, defaults, placeholders, onChange }: Props):
       </Field>
       <p className="text-sm text-[#6B8479]">
         These words are filled in for each candidate:{' '}
-        {placeholders.map((p, i) => <span key={p}>{i > 0 && ', '}<code className="rounded bg-[#F4FBF6] px-1 text-[#15803D]">{p}</code> {HINTS[p] ?? ''}</span>)}.
+        {words.map((p, i) => <span key={p}>{i > 0 && ', '}<code className="rounded bg-[#F4FBF6] px-1 text-[#15803D]">{p}</code> {HINTS[p] ?? ''}</span>)}.
       </p>
     </Card>
   );

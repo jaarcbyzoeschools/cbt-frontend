@@ -73,7 +73,7 @@ export default function EmailSettingsPage(): React.JSX.Element {
       <AccountCard value={account} onChange={update}
         header={<AccountTabs accounts={accounts} current={current} onPick={(i) => setCurrent(i)} onAdd={add} onRemove={remove} />} />
       <TestCard key={current} label={account.label} onTest={(to) => test(to, account)} />
-      <MessageCard value={templates} defaults={saved.template_defaults} placeholders={saved.placeholders} onChange={(v) => { setTemplates(v); setNote(null); }} />
+      <MessageCard value={templates} defaults={saved.template_defaults} placeholders={saved.placeholders} schedulePlaceholders={saved.schedule_placeholders} onChange={(v) => { setTemplates(v); setNote(null); }} />
       {note && (
         <p className={`flex items-center gap-2 rounded-xl px-4 py-3 text-base ${note.ok ? 'bg-[#E7FBEE] text-[#15803D]' : 'bg-[#FEF2F2] text-[#991B1B]'}`}>
           {note.ok ? <CheckCircle size={17} /> : <AlertCircle size={17} />}{note.text}

@@ -43,6 +43,7 @@ import axiosInstance       from '../../src/api/axiosInstance';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { batchIdOf, placeOf } from './pageMap';
 import { useBatchLabel } from './useBatchLabel';
+import { useBackStack } from './useBackStack';
 
 
 // ── ROLE LABELS ───────────────────────────────────────────────────
@@ -186,6 +187,7 @@ export function TopHeader({ onMenuClick }: TopHeaderProps): React.JSX.Element {
   const place = staffRole !== null ? placeOf(location.pathname, location.search, staffRole) : null;
   const batchLabel = useBatchLabel(batchIdOf(location.pathname));
   const pageTitle = batchLabel?.batch ?? place?.title ?? 'Dashboard';
+  const back = useBackStack(String(staffUser?.id ?? ''), place?.back ?? null);
   const navigate = useNavigate();
 
   useEffect((): (() => void) => {
@@ -241,12 +243,12 @@ export function TopHeader({ onMenuClick }: TopHeaderProps): React.JSX.Element {
 
         <div className="hidden lg:block w-px h-6 bg-[#D7F2E0]" />
 
-        {/* Back: one level up (not the browser's history) */}
-        {place?.back && (
-          <Link to={place.back} aria-label="Back" title="Back"
+        {/* Back: the page you were on before; one level up if there is none */}
+        {back.target && (
+          <button type="button" onClick={back.go} aria-label="Back" title={back.hasPrevious ? 'Back to the previous page' : 'Back'}
             className="flex-shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-[#D7F2E0] px-2.5 py-1.5 text-sm font-semibold text-[#3D5347] hover:border-[#4AE17A] hover:text-[#15803D] transition-colors">
             <ArrowLeft size={16} /><span className="hidden sm:inline">Back</span>
-          </Link>
+          </button>
         )}
 
         <div className="min-w-0">

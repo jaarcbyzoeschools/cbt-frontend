@@ -21,11 +21,15 @@ export interface BatchEmails {
   readonly email_ready: boolean;
   readonly password_unreadable?: boolean;
   readonly daily_limit?: number;
+  readonly account_id  : number | null;
+  readonly account_label: string;
+  readonly accounts    : { id: number; label: string; from_email: string; is_default: boolean; ready: boolean }[];
   readonly rows       : EmailRow[];
   readonly summary    : { candidates: number; sent: number; waiting: number; failed: number; ready: number; no_email: number; no_result: number };
 }
 
 export interface EmailAccount {
+  id?: number; label: string; is_default: boolean; ready?: boolean;
   host: string; port: number; secure: boolean; user: string; password?: string;
   from_name: string; from_email: string; daily_limit: number;
   has_password?: boolean; password_unreadable?: boolean;

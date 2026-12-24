@@ -1,6 +1,6 @@
 // ================================================================
-//  EMAIL SETTINGS (Super Admin): the account training and JAMB mock
-//  results are emailed from, a test email, and the message wording.
+//  EMAIL SETTINGS (Super Admin): the accounts training and JAMB mock
+//  results are emailed from (one main), a test email, and the wording.
 // ================================================================
 
 import React, { useEffect, useState } from 'react';
@@ -8,32 +8,60 @@ import { AlertCircle, CheckCircle, Loader2, Mail, Save } from 'lucide-react';
 import type { EmailAccount, EmailTemplates } from '../../types/resultEmail';
 import { useEmailSettings } from './emailSettings/useEmailSettings';
 import { AccountCard } from './emailSettings/AccountCard';
+import { AccountTabs } from './emailSettings/AccountTabs';
 import { TestCard } from './emailSettings/TestCard';
 import { MessageCard } from './emailSettings/MessageCard';
 
+const BLANK: EmailAccount = {
+  label: '', is_default: false, host: '', port: 465, secure: true, user: '', password: '', from_name: '', from_email: '', daily_limit: 450,
+};
+const strip = (list: EmailAccount[]): string => JSON.stringify(list.map(({ password, has_password, password_unreadable, ready, ...a }) => a));
+
 export default function EmailSettingsPage(): React.JSX.Element {
   const { saved, error, save, test } = useEmailSettings();
-  const [account, setAccount] = useState<EmailAccount | null>(null);
+  const [accounts, setAccounts] = useState<EmailAccount[] | null>(null);
+  const [current, setCurrent] = useState<number>(0);
   const [templates, setTemplates] = useState<EmailTemplates | null>(null);
   const [busy, setBusy] = useState<boolean>(false);
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
 
   useEffect(() => {
-    if (saved && account === null) { setAccount({ ...saved.account, password: '' }); setTemplates(structuredClone(saved.templates)); }
-  }, [saved, account]);
+    if (saved && accounts === null) {
+      setAccounts(saved.accounts.length > 0 ? saved.accounts.map((a) => ({ ...a, password: '' })) : [{ ...BLANK, label: 'Main account', is_default: true }]);
+      setTemplates(structuredClone(saved.templates));
+    }
+  }, [saved, accounts]);
 
-  if (error && account === null) return <p className="flex items-center gap-2 text-[#991B1B]"><AlertCircle size={17} />{error}</p>;
-  if (!saved || account === null || templates === null) return <div className="h-64 animate-pulse rounded-2xl border border-[#D7F2E0] bg-white" />;
+  if (error && accounts === null) return <p className="flex items-center gap-2 text-[#991B1B]"><AlertCircle size={17} />{error}</p>;
+  if (!saved || accounts === null || templates === null) return <div className="h-64 animate-pulse rounded-2xl border border-[#D7F2E0] bg-white" />;
 
-  const changed = JSON.stringify({ ...account, password: '' }) !== JSON.stringify({ ...saved.account, password: '' }) || !!account.password
+  const account = accounts[Math.min(current, accounts.length - 1)];
+  const changed = strip(accounts) !== strip(saved.accounts) || accounts.some((a) => !!a.password)
     || JSON.stringify(templates) !== JSON.stringify(saved.templates);
+
+  // One main account: ticking one unticks the others; the only main can't be unticked.
+  const update = (v: EmailAccount): void => {
+    setNote(null);
+    setAccounts(accounts.map((a, i) => {
+      if (i === current) return v.is_default || accounts.some((x, j) => j !== i && x.is_default) ? v : { ...v, is_default: true };
+      return v.is_default ? { ...a, is_default: false } : a;
+    }));
+  };
+  const add = (): void => { setAccounts([...accounts, { ...BLANK }]); setCurrent(accounts.length); setNote(null); };
+  const remove = (): void => {
+    const gone = account;
+    if (!window.confirm(`Remove "${gone.label || 'this account'}"? Batches that send from it will send from the main account instead.`)) return;
+    const rest = accounts.filter((_, i) => i !== current);
+    if (gone.is_default && rest.length > 0) rest[0] = { ...rest[0], is_default: true };
+    setAccounts(rest); setCurrent(0); setNote(null);
+  };
 
   const doSave = async (): Promise<void> => {
     setBusy(true);
-    const e = await save(account, templates);
+    const e = await save(accounts, templates);
     setBusy(false);
-    if (e === null) { setAccount((a) => (a ? { ...a, password: '', has_password: a.has_password || !!a.password } : a)); }
-    setNote(e === null ? { ok: true, text: 'Saved. Results can now be emailed from the Results tab of each batch.' } : { ok: false, text: e });
+    if (e === null) setAccounts(null);   // reload what the server saved (new ids, "Saved" passwords)
+    setNote(e === null ? { ok: true, text: 'Saved. Choose which account each batch sends from on its Results tab (the main account if you don\'t).' } : { ok: false, text: e });
   };
 
   return (
@@ -42,8 +70,9 @@ export default function EmailSettingsPage(): React.JSX.Element {
         <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight text-[#0B1F14]"><Mail size={22} /> Email Settings</h1>
         <p className="mt-1 text-base text-[#6B8479]">How training and JAMB mock results are emailed to candidates. Sending is started from the Results tab of each batch.</p>
       </div>
-      <AccountCard value={account} onChange={(v) => { setAccount(v); setNote(null); }} />
-      <TestCard onTest={(to) => test(to, account)} />
+      <AccountCard value={account} onChange={update}
+        header={<AccountTabs accounts={accounts} current={current} onPick={(i) => setCurrent(i)} onAdd={add} onRemove={remove} />} />
+      <TestCard key={current} label={account.label} onTest={(to) => test(to, account)} />
       <MessageCard value={templates} defaults={saved.template_defaults} placeholders={saved.placeholders} onChange={(v) => { setTemplates(v); setNote(null); }} />
       {note && (
         <p className={`flex items-center gap-2 rounded-xl px-4 py-3 text-base ${note.ok ? 'bg-[#E7FBEE] text-[#15803D]' : 'bg-[#FEF2F2] text-[#991B1B]'}`}>

@@ -4,13 +4,23 @@ import { Wand2 } from 'lucide-react';
 import type { EmailAccount } from '../../../types/resultEmail';
 import { Card, Field, inputCls } from '../reportSettings/ui';
 
-interface Props { readonly value: EmailAccount; readonly onChange: (v: EmailAccount) => void }
+interface Props { readonly value: EmailAccount; readonly onChange: (v: EmailAccount) => void; readonly header?: React.ReactNode }
 
-export function AccountCard({ value, onChange }: Props): React.JSX.Element {
+export function AccountCard({ value, onChange, header }: Props): React.JSX.Element {
   const set = (p: Partial<EmailAccount>): void => onChange({ ...value, ...p });
   const gmail = (): void => set({ host: 'smtp.gmail.com', port: 465, secure: true, user: value.user || value.from_email });
   return (
-    <Card n={1} title="Email account" hint="The account results are sent from. Candidates see the name and address below.">
+    <Card n={1} title="Email accounts" hint="Results are sent from these. Each batch sends from the main account unless you choose another on the batch.">
+      {header}
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Account name (only staff see this)" hint='e.g. "Main account", "Training", "JAMB mock"'>
+          <input className={inputCls} value={value.label} maxLength={60} onChange={(e) => set({ label: e.target.value })} />
+        </Field>
+        <label className="mt-8 flex items-center gap-2 text-base text-[#3D5347]">
+          <input type="checkbox" className="h-5 w-5 accent-[#16A34A]" checked={value.is_default} onChange={(e) => set({ is_default: e.target.checked })} />
+          Main account (used when a batch hasn't chosen one)
+        </label>
+      </div>
       <div className="flex flex-wrap items-center gap-3 rounded-xl border border-[#BAE6FD] bg-[#EFF6FF] px-4 py-3 text-sm text-[#0369A1]">
         <span className="flex-1">
           Using Gmail? Turn on 2-Step Verification for the account, then create an <b>app password</b> (Google Account → Security → App passwords)

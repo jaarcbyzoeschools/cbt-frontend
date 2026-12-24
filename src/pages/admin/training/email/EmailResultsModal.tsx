@@ -6,6 +6,7 @@ import { Modal, primaryBtn, secondaryBtn, type Toast } from '../trainingUi';
 import type { EmailRow, EmailState } from '../../../../types/resultEmail';
 import { useBatchEmails } from './useBatchEmails';
 import { EmailStateChip } from './EmailStateChip';
+import { SendFromPicker } from './SendFromPicker';
 
 interface Props {
   readonly batchId: number;
@@ -70,7 +71,7 @@ export function EmailResultsModal({ batchId, onClose, notify }: Props): React.JS
     setBusy(true);
     const r = await send(ids);
     setBusy(false);
-    if (r.ok && ids && ids.length > 1) setTicked(new Set());
+    if (r.ok && ids) setTicked((t) => { const n = new Set(t); for (const id of ids) n.delete(id); return n; });
     notify({ type: r.ok ? 'success' : 'error', message: r.message });
   };
 
@@ -86,17 +87,19 @@ export function EmailResultsModal({ batchId, onClose, notify }: Props): React.JS
               If the internet is down, they wait and go out when it is back.
             </p>
 
+            <SendFromPicker batchId={batchId} data={data} onSaved={reload} notify={notify} />
+
             {!data.released && (
               <p className="rounded-xl border border-[#FCD34D] bg-[#FFFBEB] px-4 py-3 text-[#92400E]">Release the results first. Until then statements are marked PROVISIONAL.</p>
             )}
             {data.released && data.password_unreadable && (
               <p className="rounded-xl border border-[#FCA5A5] bg-[#FEF2F2] px-4 py-3 text-[#991B1B]">
-                The saved email password can't be read on this computer. {role === 'super_admin' ? 'Enter it again in Email Settings.' : 'Ask a Super Admin to enter it again in Email Settings.'}
+                The saved password of {data.account_label || 'this account'} can't be read on this computer. {role === 'super_admin' ? 'Enter it again in Email Settings.' : 'Ask a Super Admin to enter it again in Email Settings.'}
               </p>
             )}
             {data.released && !data.email_ready && !data.password_unreadable && (
               <p className="rounded-xl border border-[#FCD34D] bg-[#FFFBEB] px-4 py-3 text-[#92400E]">
-                Email is not set up yet. {role === 'super_admin' ? 'Set it up in Email Settings (School Setup in the menu).' : 'Ask a Super Admin to set it up in Email Settings.'}
+                {data.accounts.length === 0 ? 'Email is not set up yet.' : `${data.account_label} is not fully set up.`} {role === 'super_admin' ? 'Set it up in Email Settings (School Setup in the menu).' : 'Ask a Super Admin to set it up in Email Settings.'}
               </p>
             )}
 
@@ -123,7 +126,7 @@ export function EmailResultsModal({ batchId, onClose, notify }: Props): React.JS
               <button type="button" className={secondaryBtn} onClick={() => void reload()}><RefreshCw size={16} /> Refresh</button>
             </div>
             {(data.daily_limit ?? 0) > 0 && (
-              <p className="text-sm text-[#6B8479]">At most {data.daily_limit} emails go out in any 24 hours. Any more wait and go out by themselves the next day.</p>
+              <p className="text-sm text-[#6B8479]">{data.account_label} sends at most {data.daily_limit} emails in any 24 hours. Any more wait and go out by themselves the next day.</p>
             )}
 
             <div className="flex flex-wrap items-center gap-1.5">

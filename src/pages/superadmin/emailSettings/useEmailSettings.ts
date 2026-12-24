@@ -5,7 +5,7 @@ import type { EmailAccount, EmailTemplates } from '../../../types/resultEmail';
 
 const msg = (e: unknown, f: string): string => (e as { response?: { data?: { message?: string } } }).response?.data?.message ?? f;
 
-interface Loaded { account: EmailAccount; templates: EmailTemplates; template_defaults: EmailTemplates; placeholders: string[] }
+interface Loaded { accounts: EmailAccount[]; templates: EmailTemplates; template_defaults: EmailTemplates; placeholders: string[] }
 
 export function useEmailSettings() {
   const [saved, setSaved] = useState<Loaded | null>(null);
@@ -17,10 +17,10 @@ export function useEmailSettings() {
   }, []);
   useEffect(() => { void load(); }, [load]);
 
-  const save = async (account: EmailAccount, templates: EmailTemplates): Promise<string | null> => {
+  const save = async (accounts: EmailAccount[], templates: EmailTemplates): Promise<string | null> => {
     try {
-      const r = await axiosInstance.put<{ account: EmailAccount; templates: EmailTemplates }>('/api/superadmin/email-settings', { account, templates });
-      setSaved((s) => (s ? { ...s, account: r.data.account, templates: r.data.templates } : s));
+      const r = await axiosInstance.put<{ accounts: EmailAccount[]; templates: EmailTemplates }>('/api/superadmin/email-settings', { accounts, templates });
+      setSaved((s) => (s ? { ...s, accounts: r.data.accounts, templates: r.data.templates } : s));
       return null;
     } catch (e: unknown) { return msg(e, 'Could not save.'); }
   };

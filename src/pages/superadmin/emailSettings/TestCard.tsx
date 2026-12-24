@@ -3,12 +3,12 @@ import React, { useState } from 'react';
 import { AlertCircle, CheckCircle, Loader2, Send } from 'lucide-react';
 import { Card, inputCls } from '../reportSettings/ui';
 
-export function TestCard({ onTest }: { readonly onTest: (to: string) => Promise<{ ok: boolean; text: string }> }): React.JSX.Element {
+export function TestCard({ onTest, label }: { readonly onTest: (to: string) => Promise<{ ok: boolean; text: string }>; readonly label: string }): React.JSX.Element {
   const [to, setTo] = useState<string>('');
   const [busy, setBusy] = useState<boolean>(false);
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   return (
-    <Card n={2} title="Send a test email" hint="Uses the details above, even before you save. Send one to yourself.">
+    <Card n={2} title="Send a test email" hint={`Sends from ${label.trim() || 'the account above'} with the details on screen, even before you save. Send one to yourself.`}>
       <div className="flex flex-wrap gap-3">
         <input className={`${inputCls} max-w-sm`} type="email" placeholder="you@example.com" value={to} onChange={(e) => setTo(e.target.value)} />
         <button type="button" disabled={busy || !to.includes('@')}

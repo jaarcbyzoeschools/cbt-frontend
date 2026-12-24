@@ -20,13 +20,19 @@ const FILTERS: { key: 'all' | EmailState; label: string }[] = [
 
 const when = (d: string | null): string => (d ? new Date(d).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
 
-function Row({ r, busy, onSend }: { readonly r: EmailRow; readonly busy: boolean; readonly onSend: () => void }): React.JSX.Element {
+const tickable = (r: EmailRow): boolean => r.can_send && r.state !== 'waiting' && r.state !== 'sending';
+
+function Row({ r, busy, onSend, ticked, onTick }: {
+  readonly r: EmailRow; readonly busy: boolean; readonly onSend: () => void; readonly ticked: boolean; readonly onTick: () => void;
+}): React.JSX.Element {
   const note = r.state === 'sent' ? `Sent ${when(r.sent_at)}${r.sent_to && r.sent_to !== r.email ? ` to ${r.sent_to}` : ''}`
     : (r.state === 'waiting' || r.state === 'failed') ? r.last_error ?? (r.state === 'waiting' ? 'In the outbox.' : '')
     : r.state === 'no_email' ? 'Add an email address to this candidate to send it.'
     : '';
   return (
     <li className="flex flex-wrap items-center gap-3 px-4 py-2.5">
+      <input type="checkbox" aria-label={`Tick ${r.full_name}`} className="h-5 w-5 accent-[#16A34A]"
+        disabled={!tickable(r)} checked={ticked} onChange={onTick} />
       <div className="min-w-[12rem] flex-1">
         <p className="text-base font-semibold text-[#0B1F14]">{r.full_name} <span className="font-mono text-xs font-normal text-[#6B8479]">{r.login_pin}</span></p>
         <p className="text-sm text-[#6B8479]">{r.email ?? 'No email'}{r.score ? ` · ${r.score}` : ''}</p>
@@ -48,16 +54,23 @@ export function EmailResultsModal({ batchId, onClose, notify }: Props): React.JS
   const { data, error, reload, send } = useBatchEmails(batchId);
   const [filter, setFilter] = useState<'all' | EmailState>('all');
   const [busy, setBusy] = useState<boolean>(false);
+  const [ticked, setTicked] = useState<Set<number>>(new Set());
 
   const rows = useMemo(() => (data?.rows ?? []).filter((r) => filter === 'all'
     || r.state === filter || (filter === 'waiting' && r.state === 'sending')), [data, filter]);
   const s = data?.summary;
   const toSend = (s?.ready ?? 0) + (s?.failed ?? 0);
 
+  const shownTickable = rows.filter(tickable);
+  const allTicked = shownTickable.length > 0 && shownTickable.every((r) => ticked.has(r.candidate_id));
+  const tick = (id: number): void => setTicked((t) => { const n = new Set(t); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const tickAll = (): void => setTicked((t) => { const n = new Set(t); for (const r of shownTickable) { if (allTicked) n.delete(r.candidate_id); else n.add(r.candidate_id); } return n; });
+
   const go = async (ids?: number[]): Promise<void> => {
     setBusy(true);
     const r = await send(ids);
     setBusy(false);
+    if (r.ok && ids && ids.length > 1) setTicked(new Set());
     notify({ type: r.ok ? 'success' : 'error', message: r.message });
   };
 
@@ -76,7 +89,12 @@ export function EmailResultsModal({ batchId, onClose, notify }: Props): React.JS
             {!data.released && (
               <p className="rounded-xl border border-[#FCD34D] bg-[#FFFBEB] px-4 py-3 text-[#92400E]">Release the results first. Until then statements are marked PROVISIONAL.</p>
             )}
-            {data.released && !data.email_ready && (
+            {data.released && data.password_unreadable && (
+              <p className="rounded-xl border border-[#FCA5A5] bg-[#FEF2F2] px-4 py-3 text-[#991B1B]">
+                The saved email password can't be read on this computer. {role === 'super_admin' ? 'Enter it again in Email Settings.' : 'Ask a Super Admin to enter it again in Email Settings.'}
+              </p>
+            )}
+            {data.released && !data.email_ready && !data.password_unreadable && (
               <p className="rounded-xl border border-[#FCD34D] bg-[#FFFBEB] px-4 py-3 text-[#92400E]">
                 Email is not set up yet. {role === 'super_admin' ? 'Set it up in Email Settings (School Setup in the menu).' : 'Ask a Super Admin to set it up in Email Settings.'}
               </p>
@@ -98,10 +116,21 @@ export function EmailResultsModal({ batchId, onClose, notify }: Props): React.JS
                 {busy ? <Loader2 size={16} className="animate-spin" /> : <Mail size={16} />}
                 {toSend === 0 ? 'Everyone with an email has been sent' : `Email ${toSend} candidate${toSend > 1 ? 's' : ''} not sent yet`}
               </button>
+              <button type="button" className={secondaryBtn} disabled={busy || !data.released || !data.email_ready || ticked.size === 0}
+                onClick={() => void go([...ticked])}>
+                <Send size={16} /> Email {ticked.size} ticked
+              </button>
               <button type="button" className={secondaryBtn} onClick={() => void reload()}><RefreshCw size={16} /> Refresh</button>
             </div>
+            {(data.daily_limit ?? 0) > 0 && (
+              <p className="text-sm text-[#6B8479]">At most {data.daily_limit} emails go out in any 24 hours. Any more wait and go out by themselves the next day.</p>
+            )}
 
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button type="button" onClick={tickAll} disabled={shownTickable.length === 0}
+                className="mr-2 rounded-lg border border-[#D7F2E0] bg-white px-3 py-1 text-sm font-semibold text-[#3D5347] hover:border-[#4AE17A] disabled:opacity-50">
+                {allTicked ? 'Untick all shown' : 'Tick all shown'}
+              </button>
               {FILTERS.map((f) => (
                 <button key={f.key} type="button" onClick={() => setFilter(f.key)}
                   className={`rounded-full border px-3 py-1 text-sm font-semibold ${filter === f.key ? 'border-[#4AE17A] bg-[#E7FBEE] text-[#15803D]' : 'border-[#D7F2E0] bg-white text-[#3D5347]'}`}>
@@ -113,7 +142,8 @@ export function EmailResultsModal({ batchId, onClose, notify }: Props): React.JS
             <ul className="max-h-[45vh] divide-y divide-[#EEF7F1] overflow-y-auto rounded-xl border border-[#D7F2E0]">
               {rows.length === 0 && <li className="px-4 py-6 text-center text-[#6B8479]">Nobody here.</li>}
               {rows.map((r) => (
-                <Row key={r.candidate_id} r={r} busy={busy || !data.released || !data.email_ready} onSend={() => void go([r.candidate_id])} />
+                <Row key={r.candidate_id} r={r} busy={busy || !data.released || !data.email_ready} onSend={() => void go([r.candidate_id])}
+                  ticked={ticked.has(r.candidate_id)} onTick={() => tick(r.candidate_id)} />
               ))}
             </ul>
           </>

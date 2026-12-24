@@ -19,13 +19,16 @@ export interface EmailRow {
 export interface BatchEmails {
   readonly released   : boolean;
   readonly email_ready: boolean;
+  readonly password_unreadable?: boolean;
+  readonly daily_limit?: number;
   readonly rows       : EmailRow[];
   readonly summary    : { candidates: number; sent: number; waiting: number; failed: number; ready: number; no_email: number; no_result: number };
 }
 
 export interface EmailAccount {
   host: string; port: number; secure: boolean; user: string; password?: string;
-  from_name: string; from_email: string; has_password?: boolean;
+  from_name: string; from_email: string; daily_limit: number;
+  has_password?: boolean; password_unreadable?: boolean;
 }
 export interface EmailTemplate { subject: string; body: string }
 export interface EmailTemplates { training: EmailTemplate; mock: EmailTemplate }

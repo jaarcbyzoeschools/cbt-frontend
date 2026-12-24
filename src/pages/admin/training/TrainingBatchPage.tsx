@@ -40,11 +40,13 @@ import {
   Users,
   MonitorPlay,
   Mail,
+  ArrowRightLeft,
 } from 'lucide-react';
 
 import axiosInstance from '../../../api/axiosInstance';
 import { MockBatchPanel } from './mock/MockBatchPanel';
 import { EmailResultsModal } from './email/EmailResultsModal';
+import { MoveCandidatesModal } from './move/MoveCandidatesModal';
 import { ExamMonitorModal } from '../../../components/integrity/ExamMonitorModal';
 import { QuestionUploadDialog } from './QuestionUploadDialog';
 import type {
@@ -446,6 +448,7 @@ function CandidatesTab({
   const [deleteTarget, setDeleteTarget] = useState<TrainingCandidate | null>(null);
   const [resetTarget,  setResetTarget]  = useState<TrainingCandidate | null>(null);
   const [uploadErrors, setUploadErrors] = useState<UploadCandidatesError[] | null>(null);
+  const [moving, setMoving] = useState<boolean>(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const paperTotal = papers?.length ?? 0;
@@ -584,6 +587,14 @@ function CandidatesTab({
           onClick={() => void download(`/api/training/batches/${batch.id}/candidates/export`, 'candidates.xlsx', 'pins')}>
           {busy === 'pins' ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />} PIN list (Excel)
         </button>
+        <button type="button" className={secondaryBtn} disabled={(candidates?.length ?? 0) === 0} onClick={() => setMoving(true)}>
+          <ArrowRightLeft size={16} /> Move to another batch
+        </button>
+        {moving && candidates !== null && (
+          <MoveCandidatesModal batchId={batch.id} notify={notify} onClose={() => setMoving(false)} onMoved={() => void reload()}
+            candidates={candidates.map((c) => ({ id: c.id, full_name: c.full_name, login_pin: c.login_pin,
+              started: c.papers_submitted > 0 || Object.keys(c.paper_states ?? {}).length > 0 }))} />
+        )}
         <div className="relative ml-auto">
           <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B8479]" />
           <input className={`${inputCls} !pl-9 !py-2 w-56`} placeholder="Search name or PIN" value={search}

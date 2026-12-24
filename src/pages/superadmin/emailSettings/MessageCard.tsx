@@ -1,7 +1,8 @@
 // The wording of each email: results (JAMB mock, training), the exam
 // date, and the reminder the day before (with the time it goes out).
 import React, { useState } from 'react';
-import { RotateCcw } from 'lucide-react';
+import { Eye, RotateCcw } from 'lucide-react';
+import { EmailPreviewModal } from './EmailPreviewModal';
 import type { EmailTemplates } from '../../../types/resultEmail';
 import { Card, Field, inputCls } from '../reportSettings/ui';
 
@@ -30,6 +31,7 @@ const HINTS: Record<string, string> = {
 
 export function MessageCard({ value, defaults, placeholders, schedulePlaceholders, onChange }: Props): React.JSX.Element {
   const [kind, setKind] = useState<Kind>('mock');
+  const [previewing, setPreviewing] = useState<boolean>(false);
   const t = value[kind];
   const tab = TABS.find((x) => x.key === kind)!;
   const words = kind === 'schedule' || kind === 'reminder' ? schedulePlaceholders : placeholders;
@@ -43,8 +45,10 @@ export function MessageCard({ value, defaults, placeholders, schedulePlaceholder
             {k.label}
           </button>
         ))}
+        <button type="button" onClick={() => setPreviewing(true)}
+          className="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-[#D7F2E0] px-3 py-1 text-sm font-semibold text-[#15803D] hover:border-[#4AE17A]"><Eye size={14} /> Preview</button>
         <button type="button" onClick={() => onChange({ ...value, [kind]: { ...defaults[kind] } })}
-          className="ml-auto inline-flex items-center gap-1.5 text-sm font-semibold text-[#6B8479] hover:text-[#3D5347]"><RotateCcw size={14} /> Back to default</button>
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#6B8479] hover:text-[#3D5347]"><RotateCcw size={14} /> Back to default</button>
       </div>
       {kind === 'reminder' && (
         <div className="max-w-xs">
@@ -60,9 +64,13 @@ export function MessageCard({ value, defaults, placeholders, schedulePlaceholder
         <textarea className={`${inputCls} resize-y font-[inherit]`} rows={8} maxLength={3000} value={t.body} onChange={(e) => set({ body: e.target.value })} />
       </Field>
       <p className="text-sm text-[#6B8479]">
+        The email is designed for you: the school's logo and name at the top, and {kind === 'schedule' || kind === 'reminder' ? 'the date, time, venue and PIN' : 'the score'} in a highlighted card under the opening lines. Leave blank lines between paragraphs.
+      </p>
+      <p className="text-sm text-[#6B8479]">
         These words are filled in for each candidate:{' '}
         {words.map((p, i) => <span key={p}>{i > 0 && ', '}<code className="rounded bg-[#F4FBF6] px-1 text-[#15803D]">{p}</code> {HINTS[p] ?? ''}</span>)}.
       </p>
+      {previewing && <EmailPreviewModal kind={kind} template={t} onClose={() => setPreviewing(false)} />}
     </Card>
   );
 }

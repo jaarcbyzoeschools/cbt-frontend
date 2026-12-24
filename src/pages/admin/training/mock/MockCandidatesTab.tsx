@@ -1,6 +1,7 @@
 // Candidates tab: add one, upload many, edit subjects, reset a sitting.
 import React, { useMemo, useState } from 'react';
-import { Download, Search, UserPlus } from 'lucide-react';
+import { ArrowRightLeft, Download, Search, UserPlus } from 'lucide-react';
+import { MoveCandidatesModal } from '../move/MoveCandidatesModal';
 import type { MockAdminCandidate, MockPoolSubject } from '../../../../types/mock';
 import {
   apiErrorFromBlob, downloadFile, inputCls, primaryBtn, secondaryBtn, type Toast,
@@ -26,6 +27,7 @@ export function MockCandidatesTab({ batchId, pool, candidates, notify, onChanged
   const [editing, setEditing] = useState<MockAdminCandidate | null>(null);
   const [details, setDetails] = useState<MockAdminCandidate | null>(null);
   const [resetting, setResetting] = useState<MockAdminCandidate | null>(null);
+  const [moving, setMoving] = useState<boolean>(false);
 
   const shown = useMemo((): MockAdminCandidate[] => {
     const q = search.trim().toLowerCase();
@@ -49,6 +51,9 @@ export function MockCandidatesTab({ batchId, pool, candidates, notify, onChanged
         </div>
         <MockCandidateUpload batchId={batchId} notify={notify} onUploaded={onChanged} />
         <button type="button" className={secondaryBtn} onClick={() => void exportPins()}><Download size={16} /> PIN list</button>
+        <button type="button" className={secondaryBtn} disabled={(candidates?.length ?? 0) === 0} onClick={() => setMoving(true)}>
+          <ArrowRightLeft size={16} /> Move to another batch
+        </button>
         <button type="button" className={primaryBtn} disabled={!poolReady} onClick={() => setAdding(true)}><UserPlus size={16} /> Add candidate</button>
       </div>
 
@@ -71,6 +76,10 @@ export function MockCandidatesTab({ batchId, pool, candidates, notify, onChanged
       )}
       {editing !== null && pool !== null && (
         <CandidateSubjectsModal candidate={editing} pool={pool} notify={notify} onClose={() => setEditing(null)} onSaved={onChanged} />
+      )}
+      {moving && candidates !== null && (
+        <MoveCandidatesModal batchId={batchId} notify={notify} onClose={() => setMoving(false)} onMoved={onChanged}
+          candidates={candidates.map((c) => ({ id: c.id, full_name: c.full_name, login_pin: c.login_pin, started: c.sitting_status !== 'not_started' }))} />
       )}
       {resetting !== null && (
         <ResetSittingDialog candidate={resetting} notify={notify} onClose={() => setResetting(null)} onDone={onChanged} />

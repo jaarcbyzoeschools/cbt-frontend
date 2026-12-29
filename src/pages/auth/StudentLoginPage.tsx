@@ -35,6 +35,7 @@ import type { StudentLoginResponse } from '../../types/auth';
 import {
   sanitisePin,
   isValidPin,
+  isCompletePin,
   pinToCharArray,
   PIN_LENGTH,
 }                                   from '../../utils/pinFormatter';
@@ -143,8 +144,16 @@ export default function StudentLoginPage(): React.JSX.Element {
     const cleaned = sanitisePin(e.target.value);
     setPinValue(cleaned);
     if (error !== null) setError(null);
-    if (isValidPin(cleaned) && !hasSubmittedRef.current && !isSubmitting) {
+    if (isCompletePin(cleaned) && !hasSubmittedRef.current && !isSubmitting) {
       void submitPin(cleaned);
+    }
+  };
+
+  // Older 5-character PINs: Enter (or the Log in button) sends them.
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>): void => {
+    if (e.key === 'Enter' && isValidPin(pinValue) && !hasSubmittedRef.current && !isSubmitting) {
+      e.preventDefault();
+      void submitPin(pinValue);
     }
   };
 
@@ -225,7 +234,7 @@ export default function StudentLoginPage(): React.JSX.Element {
               Terminal
             </h2>
             <p className="text-white/70 text-lg leading-relaxed max-w-sm">
-              Enter your unique 5-character Exam PIN to access your assigned exams for this session.
+              Enter your Exam PIN (on your PIN card) to access your assigned exams for this session.
             </p>
 
             <div className="w-12 h-1 bg-[#4AE17A]/30 rounded-full my-8" />
@@ -236,12 +245,12 @@ export default function StudentLoginPage(): React.JSX.Element {
                 {
                   step: '01',
                   title: 'Locate your PIN card',
-                  desc : 'Your teacher issued a printed card with your unique 5-character PIN.',
+                  desc : 'Your teacher issued a printed card with your unique Exam PIN.',
                 },
                 {
                   step: '02',
                   title: 'Type your PIN',
-                  desc : 'Enter the 5 characters — the system submits automatically when complete.',
+                  desc : 'Type the 6 characters — the system logs you in by itself. A 5-character PIN? Press Enter.',
                 },
                 {
                   step: '03',
@@ -277,7 +286,7 @@ export default function StudentLoginPage(): React.JSX.Element {
                 Enter your Exam PIN
               </h1>
               <p className="text-[#6B8479] text-base">
-                Type your 5-character PIN — the system logs you in automatically
+                Type your PIN — 6 characters log you in by itself; for a 5-character PIN press Enter
               </p>
             </div>
 
@@ -323,8 +332,9 @@ export default function StudentLoginPage(): React.JSX.Element {
                   maxLength     = {PIN_LENGTH}
                   value         = {pinValue}
                   onChange      = {handleInputChange}
+                  onKeyDown     = {handleKeyDown}
                   disabled      = {isSubmitting || succeeded}
-                  aria-label    = "Enter your 5-character Exam PIN"
+                  aria-label    = "Enter your Exam PIN"
                   className     = {[
                     'w-full border-2 rounded-xl px-4 py-4 text-center',
                     'text-[#0B1F14] text-xl font-bold tracking-[0.6em]',
@@ -337,7 +347,7 @@ export default function StudentLoginPage(): React.JSX.Element {
                       ? 'bg-[#FEF2F2] border-[#FCA5A5] focus:border-[#991B1B]'
                       : 'bg-white border-[#D7F2E0] focus:border-[#4AE17A]',
                   ].join(' ')}
-                  placeholder   = "_ _ _ _ _"
+                  placeholder   = "_ _ _ _ _ _"
                 />
 
                 {/* Status message area */}
@@ -384,12 +394,19 @@ export default function StudentLoginPage(): React.JSX.Element {
                   {/* Idle / typing helper */}
                   {(pinState === 'idle' || pinState === 'typing') && (
                     <div className="flex items-center justify-between">
+                      {pinState === 'typing' && pinValue.length === 5 ? (
+                        <button type="button" onClick={() => { void submitPin(pinValue); }}
+                          className="px-4 py-1.5 rounded-lg bg-[#4AE17A] text-[#0B1F14] text-sm font-bold hover:bg-[#22B85C]">
+                          Log in (5-character PIN)
+                        </button>
+                      ) : (
                       <p className="text-[#6B8479] text-sm">
                         {pinState === 'idle'
                           ? 'Begin typing your PIN to get started'
                           : `${PIN_LENGTH - pinValue.length} character${PIN_LENGTH - pinValue.length !== 1 ? 's' : ''} remaining`
                         }
                       </p>
+                      )}
                       {/* PIN character counter dots */}
                       <div className="flex items-center gap-1.5">
                         {Array.from({ length: PIN_LENGTH }).map((_, i) => (

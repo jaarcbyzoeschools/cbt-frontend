@@ -8,6 +8,7 @@
 // ================================================================
 
 import { useCallback, useMemo, useRef } from 'react';
+import { useLatest } from '../useLatest';
 import type { MutableRefObject } from 'react';
 import { useLocalStorage } from '../useLocalStorage';
 import type { AnswerMap, AnswerOption } from '../../types/exam';
@@ -32,8 +33,7 @@ export function useMockAnswers(): MockAnswerStore {
   const [answers, setAnswers, removeAnswers] =
     useLocalStorage<MockAnswers>(mockStorageKeys.answers(owner), {});
 
-  const answersRef = useRef<MockAnswers>(answers);
-  answersRef.current = answers;
+  const answersRef = useLatest<MockAnswers>(answers);
 
   // What the server last confirmed, per subject (JSON text).
   const savedRef = useRef<Record<string, string>>({});
@@ -63,13 +63,13 @@ export function useMockAnswers(): MockAnswerStore {
   const dirtyExamIds = useCallback((): string[] =>
     Object.keys(answersRef.current).filter(
       (id: string): boolean => JSON.stringify(answersRef.current[id]) !== (savedRef.current[id] ?? '{}')
-    ), []);
+    ), [answersRef]);
 
   const snapshotOf = useCallback((examIds: string[]): Record<string, string> => {
     const out: Record<string, string> = {};
     for (const id of examIds) out[id] = JSON.stringify(answersRef.current[id] ?? {});
     return out;
-  }, []);
+  }, [answersRef]);
 
   const markSaved = useCallback((snapshot: Record<string, string>): void => {
     Object.assign(savedRef.current, snapshot);

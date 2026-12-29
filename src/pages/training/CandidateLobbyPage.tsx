@@ -30,10 +30,11 @@ import {
 } from 'lucide-react';
 
 import axiosInstance from '../../api/axiosInstance';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../context/useAuth';
 import type { CandidatePaper, MyTrainingResponse } from '../../types/training';
 import MockLobby from '../mock/MockLobby';
-import { apiError, apiErrorFromBlob, downloadFile, formatDate, GradeBadge, ordinal } from '../admin/training/trainingUi';
+import { GradeBadge } from '../admin/training/trainingUi';
+import { apiError, apiErrorFromBlob, downloadFile, formatDate, ordinal } from '../admin/training/trainingHelpers';
 
 function StatusChip({ paper }: { paper: CandidatePaper }): React.JSX.Element {
   switch (paper.status) {

@@ -2,7 +2,8 @@
 import React from 'react';
 import { RefreshCw } from 'lucide-react';
 import type { PracticeOverview } from '../../../../../types/practice';
-import { formatDate, iconBtn } from '../../trainingUi';
+import { iconBtn } from '../../trainingUi';
+import { formatDate } from '../../trainingHelpers';
 
 /** 'YYYY-MM-DD HH:MI' -> "29 Dec 2026, 11:40 am" */
 function when(at: string): string {

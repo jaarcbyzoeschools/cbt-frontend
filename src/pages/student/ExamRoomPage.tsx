@@ -15,6 +15,7 @@ import React, {
   useRef,
   useState,
 }                        from 'react';
+import { useLatest } from '../../hooks/useLatest';
 import {
   useNavigate,
   useParams,
@@ -36,7 +37,8 @@ import {
 
 import { useExamSession }  from '../../hooks/useExamSession';
 import { QuestionStem }    from '../../components/question/QuestionStem';
-import { OptionBody, optionImage } from '../../components/question/OptionBody';
+import { OptionBody } from '../../components/question/OptionBody';
+import { optionImage } from '../../components/question/optionImage';
 import { InstructionBanner, WithPassage } from '../../components/question/PassagePanel';
 import { contextFor, groupRange } from '../../components/question/paperContext';
 import { ShortcutHint } from '../../components/question/ShortcutHint';
@@ -46,7 +48,7 @@ import { useConfirmKeys, useExamShortcuts } from '../../hooks/useExamShortcuts';
 import { useExamIntegrity } from '../../hooks/integrity/useExamIntegrity';
 import { IntegrityOverlay } from '../../components/integrity/IntegrityOverlay';
 import { IntegrityNotice } from '../../components/integrity/IntegrityNotice';
-import { useAuth }         from '../../context/AuthContext';
+import { useAuth } from '../../context/useAuth';
 import type { Question }   from '../../types/exam';
 import { formatCountdown } from '../../utils/timeFormatter';
 import { lobbyPathFor }    from '../../utils/participant';
@@ -426,15 +428,14 @@ export default function ExamRoomPage(): React.JSX.Element {
 
   // Always call the newest submitExam (it holds the latest answers),
   // even from timers that were set up earlier.
-  const submitExamRef = useRef(submitExam);
-  submitExamRef.current = submitExam;
+  const submitExamRef = useLatest(submitExam);
 
   const autoSubmit = useCallback((): void => {
     if (isSubmittingRef.current || hasNavigatedRef.current || isSubmitted) return;
     autoSubmittedRef.current = true;
     isSubmittingRef.current = true;
     void submitExamRef.current().finally((): void => { isSubmittingRef.current = false; });
-  }, [isSubmitted]);
+  }, [isSubmitted, submitExamRef]);
 
 
   // ── Countdown ────────────────────────────────────────────────
@@ -468,13 +469,13 @@ export default function ExamRoomPage(): React.JSX.Element {
       void submitExamRef.current().finally((): void => { isSubmittingRef.current = false; });
     }, AUTO_RETRY_MS);
     return (): void => clearInterval(id);
-  }, [secondsRemaining, submitErrorBanner, submitErrorKind, isSubmitted]);
+  }, [secondsRemaining, submitErrorBanner, submitErrorKind, isSubmitted, submitExamRef]);
 
   const retrySubmit = useCallback((): void => {
     if (isSubmittingRef.current || hasNavigatedRef.current) return;
     isSubmittingRef.current = true;
     void submitExamRef.current().finally((): void => { isSubmittingRef.current = false; });
-  }, []);
+  }, [submitExamRef]);
 
 
   // ── Back-button lock ─────────────────────────────────────────
@@ -497,7 +498,7 @@ export default function ExamRoomPage(): React.JSX.Element {
 
     window.addEventListener('popstate', handler);
     return (): void => window.removeEventListener('popstate', handler);
-  }, []);
+  }, [submitExamRef]);
 
 
   // ── Beforeunload ─────────────────────────────────────────────

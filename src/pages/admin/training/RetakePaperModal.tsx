@@ -5,8 +5,10 @@ import { Loader2 } from 'lucide-react';
 import axiosInstance from '../../../api/axiosInstance';
 import type { TrainingCandidate, TrainingPaper } from '../../../types/training';
 import type { PaperState } from '../../../types/resets';
-import { Field, Modal, apiError, inputCls, secondaryBtn, type Toast } from './trainingUi';
-import { ReasonField, reasonOk } from '../../../components/resets/ReasonField';
+import { Field, Modal, inputCls, secondaryBtn, type Toast } from './trainingUi';
+import { apiError } from './trainingHelpers';
+import { ReasonField } from '../../../components/resets/ReasonField';
+import { reasonOk } from '../../../components/resets/reasonOk';
 import { resetBlockedBecause } from '../../../components/resets/resetRules';
 
 interface Props {

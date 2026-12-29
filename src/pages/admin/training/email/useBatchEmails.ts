@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import axiosInstance from '../../../../api/axiosInstance';
 import type { BatchEmails, EmailKind } from '../../../../types/resultEmail';
-import { apiError } from '../trainingUi';
+import { apiError } from '../trainingHelpers';
 
 export function useBatchEmails(batchId: number, kind: EmailKind = 'result') {
   const [data, setData] = useState<BatchEmails | null>(null);

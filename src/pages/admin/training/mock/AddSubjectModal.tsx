@@ -2,7 +2,8 @@
 import React, { useState } from 'react';
 import { AlertCircle, Loader2 } from 'lucide-react';
 import axiosInstance from '../../../../api/axiosInstance';
-import { apiError, Field, inputCls, Modal, primaryBtn, secondaryBtn, Toggle, type Toast } from '../trainingUi';
+import { Field, inputCls, Modal, primaryBtn, secondaryBtn, Toggle, type Toast } from '../trainingUi';
+import { apiError } from '../trainingHelpers';
 
 export const CALC_SUBJECT = /(math|physic|chemi|account|econom|statist)/i;
 

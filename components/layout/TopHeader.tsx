@@ -38,7 +38,7 @@ import {
 }                          from 'lucide-react';
 
 import type { StaffRole, StaffProfileExtended } from '../../src/types/auth';
-import { useAuth } from '../../src/context/AuthContext';
+import { useAuth } from '../../src/context/useAuth';
 import axiosInstance       from '../../src/api/axiosInstance';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { batchIdOf, placeOf } from './pageMap';

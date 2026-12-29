@@ -53,41 +53,18 @@ import {
   MessageSquareText,
 }                              from 'lucide-react';
 
-import { useAuth }             from '../../src/context/AuthContext';
+import { useAuth } from '../../src/context/useAuth';
 import axiosInstance           from '../../src/api/axiosInstance';
 import type { StaffRole }      from '../../src/types/auth';
 import type { Branch }         from '../../src/types/exam';
+import { setActiveBranchContext, useBranchContext } from './branchContext';
 
 
 // ================================================================
 //  MODULE-SCOPED BRANCH CONTEXT SYSTEM (unchanged logic)
 // ================================================================
 
-type BranchListener = (branch: Branch | null) => void;
-
-let   _activeBranch : Branch | null       = null;
-const _listeners    : Set<BranchListener> = new Set();
-
-export function getActiveBranchContext(): Branch | null {
-  return _activeBranch;
-}
-
-function setActiveBranchContext(branch: Branch | null): void {
-  _activeBranch = branch;
-  _listeners.forEach((fn) => fn(branch));
-}
-
-export function useBranchContext(): Branch | null {
-  const [branch, setBranch] = useState<Branch | null>(_activeBranch);
-
-  useEffect((): (() => void) => {
-    _listeners.add(setBranch);
-    return (): void => { _listeners.delete(setBranch); };
-  }, []);
-
-  return branch;
-}
-
+// The active-branch store lives in ./branchContext.ts
 
 // ================================================================
 //  NAV STRUCTURE

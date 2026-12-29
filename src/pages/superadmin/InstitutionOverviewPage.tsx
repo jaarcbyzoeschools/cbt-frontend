@@ -45,7 +45,7 @@ import {
 }                          from 'lucide-react';
 
 import axiosInstance           from '../../api/axiosInstance';
-import { useBranchContext }    from '../../../components/layout/StaffSidebar';
+import { useBranchContext } from '../../../components/layout/branchContext';
 import type {
   ClassLevel,
   Department,

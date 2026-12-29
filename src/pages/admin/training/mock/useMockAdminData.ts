@@ -2,7 +2,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import axiosInstance from '../../../../api/axiosInstance';
 import type { MockAdminCandidate, MockPoolSubject, MockReadiness } from '../../../../types/mock';
-import { apiError, type Toast } from '../trainingUi';
+import { type Toast } from '../trainingUi';
+import { apiError } from '../trainingHelpers';
 
 export interface MockAdminData {
   readonly readiness : MockReadiness | null;

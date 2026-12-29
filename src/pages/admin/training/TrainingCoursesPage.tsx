@@ -32,21 +32,8 @@ import {
 import axiosInstance from '../../../api/axiosInstance';
 import { BatchTypeFields, type BatchKind } from './mock/BatchTypeFields';
 import type { TrainingBatch, TrainingCourse } from '../../../types/training';
-import {
-  apiError,
-  ConfirmDialog,
-  Field,
-  formatDate,
-  iconBtn,
-  dangerIconBtn,
-  inputCls,
-  Modal,
-  primaryBtn,
-  secondaryBtn,
-  type Toast,
-  Toggle,
-  ToastNotification,
-} from './trainingUi';
+import { ConfirmDialog, Field, iconBtn, dangerIconBtn, inputCls, Modal, primaryBtn, secondaryBtn, type Toast, Toggle, ToastNotification } from './trainingUi';
+import { apiError, formatDate } from './trainingHelpers';
 
 interface CoursesResponse { success: boolean; courses: TrainingCourse[] }
 interface CourseResponse  { success: boolean; course: TrainingCourse }

@@ -1,8 +1,8 @@
 // Active term, branch and every class's report card progress.
 import { useCallback, useEffect, useState } from 'react';
 import axiosInstance from '../../../api/axiosInstance';
-import { useAuth } from '../../../context/AuthContext';
-import { useBranchContext } from '../../../../components/layout/StaffSidebar';
+import { useAuth } from '../../../context/useAuth';
+import { useBranchContext } from '../../../../components/layout/branchContext';
 import type { ActivePeriod } from '../../../types/exam';
 import type { ClassOverview } from '../../../types/reportCards';
 

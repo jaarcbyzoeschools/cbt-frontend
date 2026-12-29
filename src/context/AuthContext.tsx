@@ -10,9 +10,7 @@
 // ================================================================
 
 import React, {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useState,
@@ -36,7 +34,7 @@ const STUDENT_TOKEN_KEY = 'cbt_student_token' as const;
 const STAFF_USER_KEY    = 'cbt_staff_user'    as const;
 const STUDENT_USER_KEY  = 'cbt_student_user'  as const;
 
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
+import { AuthContext } from './authContextObject';
 
 
 interface AuthProviderProps { children: React.ReactNode }
@@ -208,17 +206,6 @@ export function AuthProvider({ children }: AuthProviderProps): React.JSX.Element
       {children}
     </AuthContext.Provider>
   );
-}
-
-export function useAuth(): AuthContextType {
-  const context = useContext(AuthContext);
-  if (context === undefined) {
-    throw new Error(
-      '[useAuth] must be called inside an <AuthProvider> component. ' +
-      'Ensure AuthProvider wraps your application in main.tsx.'
-    );
-  }
-  return context;
 }
 
 export default AuthProvider;

@@ -2,8 +2,9 @@
 import React, { useState } from 'react';
 import { Armchair, Loader2, Pencil } from 'lucide-react';
 import axiosInstance from '../../../../api/axiosInstance';
-import { useAuth } from '../../../../context/AuthContext';
-import { Field, Modal, apiError, inputCls, primaryBtn, secondaryBtn, type Toast } from '../trainingUi';
+import { useAuth } from '../../../../context/useAuth';
+import { Field, Modal, inputCls, primaryBtn, secondaryBtn, type Toast } from '../trainingUi';
+import { apiError } from '../trainingHelpers';
 import { useSeats } from './useSeats';
 
 export function SeatsChip({ batchId, refreshKey, notify }: { readonly batchId: number; readonly refreshKey: unknown; readonly notify: (t: Toast) => void }): React.JSX.Element | null {

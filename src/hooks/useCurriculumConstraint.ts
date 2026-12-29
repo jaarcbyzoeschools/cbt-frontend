@@ -172,10 +172,10 @@ export function useCurriculumConstraint(
     ) {
       setDeptIdInternal('');
     }
+  // deptId deliberately excluded: this should only fire when the
+  // JSS lock state changes, not on every department change.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isJssSelected, generalDeptId]);
-  // Note: deptId deliberately excluded from deps here —
-  // we only want this to fire when the JSS lock state changes,
-  // not on every deptId change.
 
 
   // ── PUBLIC SETTER ──────────────────────────────────────────────

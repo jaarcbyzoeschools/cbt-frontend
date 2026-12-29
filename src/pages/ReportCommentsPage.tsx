@@ -8,8 +8,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { AlertCircle, CheckCircle, ChevronRight, Loader2, Lock, MessageSquareText, Save } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
-import { useBranchContext } from '../../components/layout/StaffSidebar';
+import { useAuth } from '../context/useAuth';
+import { useBranchContext } from '../../components/layout/branchContext';
 import type { SummaryDraft } from '../types/reportComments';
 import { useClassSummaries } from './reportComments/useClassSummaries';
 import { StudentList } from './reportComments/StudentList';

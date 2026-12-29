@@ -5,15 +5,16 @@
 
 import React, { useEffect, useState } from 'react';
 import { Navigate, Outlet } from 'react-router-dom';
-import { Menu } from 'lucide-react';
-// The Class / Term / Session info bar below is switched off. To switch it
-// back on: re-import GraduationCap, CalendarDays, BookOpenCheck from
-// lucide-react, drop the leading _ from _classArm/_term/_session, and
-// uncomment the JSX block.
+import { Menu, GraduationCap, CalendarDays, BookOpenCheck } from 'lucide-react';
+
+// The Class / Term / Session strip in the top bar. Switched off for
+// now; set to true to show it again. While off, its data isn't
+// loaded (that was two extra requests on every student page).
+const SHOW_INFO_BAR = false;
 
 import axiosInstance from '../../src/api/axiosInstance';
 import StudentSidebar from './StudentSidebar';
-import { useAuth } from '../../src/context/AuthContext';
+import { useAuth } from '../../src/context/useAuth';
 import { isCandidate, TRAINING_LOBBY_PATH } from '../../src/utils/participant';
 
 
@@ -32,12 +33,13 @@ interface ActivePeriodResponse {
 const TERM_WORDS: Record<number, string> = { 1: 'FIRST TERM', 2: 'SECOND TERM', 3: 'THIRD TERM' };
 
 function StudentPortalLayout(): React.JSX.Element {
-  const [_classArm, setClassArm]  = useState<string>('');
-  const [_term, setTerm]          = useState<string>('');
-  const [_session, setSession]    = useState<string>('');
+  const [classArm, setClassArm]  = useState<string>('');
+  const [term, setTerm]          = useState<string>('');
+  const [session, setSession]    = useState<string>('');
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
 
   useEffect((): void => {
+    if (!SHOW_INFO_BAR) return;
     const loadProfile = async (): Promise<void> => {
       try {
         const res = await axiosInstance.get<MyProfileResponse>('/api/student/me');
@@ -81,7 +83,8 @@ function StudentPortalLayout(): React.JSX.Element {
             <Menu size={20} />
           </button>
 
-          {/* <div className="flex items-center gap-6 flex-wrap ml-auto">
+          {SHOW_INFO_BAR && (
+          <div className="flex items-center gap-6 flex-wrap ml-auto">
             <div className="flex items-center gap-2">
               <GraduationCap size={15} className="text-[#6B8479]" />
               <div>
@@ -103,7 +106,8 @@ function StudentPortalLayout(): React.JSX.Element {
                 <p className="text-[#6B8479] text-xs leading-tight">Current Session</p>
               </div>
             </div>
-          </div> */}
+          </div>
+          )}
         </div>
 
         <div className="flex-1 px-6 py-6 max-w-5xl w-full mx-auto">

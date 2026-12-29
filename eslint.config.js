@@ -18,5 +18,14 @@ export default defineConfig([
     languageOptions: {
       globals: globals.browser,
     },
+    rules: {
+      // Shown as a warning, not an error, for now. Most of these are the
+      // usual "load data when the page opens" pattern (the loader sets
+      // isLoading before its request) or "clear the subject list when
+      // the class changes". They work; React just prefers a pattern that
+      // saves one redraw. Fix them as each page is reworked, then set
+      // this back to 'error'.
+      'react-hooks/set-state-in-effect': 'warn',
+    },
   },
 ])

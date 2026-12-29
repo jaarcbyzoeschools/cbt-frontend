@@ -19,7 +19,7 @@
 //  dashboard content, matching what was actually asked for.
 // ================================================================
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import {
   BookOpen,
@@ -225,9 +225,37 @@ function AllDoneCard({
 //  MAIN COMPONENT
 // ================================================================
 
+// One small figure card at the top of the dashboard.
+const StatCard = ({
+  icon,
+  value,
+  label,
+}: {
+  icon: React.ReactNode;
+  value: string;
+  label: string;
+}): React.JSX.Element => (
+  <div className="bg-white border border-[#D7F2E0] rounded-2xl px-5 py-4 flex items-center gap-3">
+    <div className="w-10 h-10 rounded-xl bg-[#E7FBEE] border border-[#86EFAC] flex items-center justify-center flex-shrink-0 text-[#15803D]">
+      {icon}
+    </div>
+    <div className="min-w-0">
+      <p className="text-[#0B1F14] text-base font-bold truncate">
+        {value || "—"}
+      </p>
+      <p className="text-[#6B8479] text-sm">{label}</p>
+    </div>
+  </div>
+);
+
 export default function StudentDashboardPage(): React.JSX.Element {
   const navigate = useNavigate();
   const location = useLocation();
+  // Came here straight after finishing an exam? Read once when the
+  // page opens (a ref read while drawing would not redraw the page).
+  const [hasCompletedAtLeastOne] = useState<boolean>(
+    (): boolean => (location.state as LobbyLocationState | null)?.examCompleted === true,
+  );
 
   const [exams, setExams] = useState<Exam[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -236,7 +264,6 @@ export default function StudentDashboardPage(): React.JSX.Element {
     null,
   );
 
-  const hasCompletedAtLeastOneRef = useRef<boolean>(false);
 
   useEffect((): void => {
     const load = async (): Promise<void> => {
@@ -271,7 +298,6 @@ export default function StudentDashboardPage(): React.JSX.Element {
   useEffect((): void => {
     const state = location.state as LobbyLocationState | null;
     if (state?.examCompleted === true) {
-      hasCompletedAtLeastOneRef.current = true;
       navigate("/student/lobby", { replace: true, state: null });
       void fetchExams();
     }
@@ -281,35 +307,14 @@ export default function StudentDashboardPage(): React.JSX.Element {
     !isLoading &&
     exams.length === 0 &&
     error === null &&
-    hasCompletedAtLeastOneRef.current;
+    hasCompletedAtLeastOne;
   const showNoExams =
     !isLoading &&
     exams.length === 0 &&
     error === null &&
-    !hasCompletedAtLeastOneRef.current;
+    !hasCompletedAtLeastOne;
   const firstName = profile?.full_name.split(" ")[0] ?? "Student";
 
-  const StatCard = ({
-    icon,
-    value,
-    label,
-  }: {
-    icon: React.ReactNode;
-    value: string;
-    label: string;
-  }): React.JSX.Element => (
-    <div className="bg-white border border-[#D7F2E0] rounded-2xl px-5 py-4 flex items-center gap-3">
-      <div className="w-10 h-10 rounded-xl bg-[#E7FBEE] border border-[#86EFAC] flex items-center justify-center flex-shrink-0 text-[#15803D]">
-        {icon}
-      </div>
-      <div className="min-w-0">
-        <p className="text-[#0B1F14] text-base font-bold truncate">
-          {value || "—"}
-        </p>
-        <p className="text-[#6B8479] text-sm">{label}</p>
-      </div>
-    </div>
-  );
 
   return (
     <div className="space-y-6">

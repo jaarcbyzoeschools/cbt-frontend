@@ -3,7 +3,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { AlertCircle, Download, Loader2, Search, Trash2 } from 'lucide-react';
 import axiosInstance from '../../../../api/axiosInstance';
 import type { CombinedResults } from '../../../../types/centres';
-import { Modal, apiError, downloadFile, inputCls, secondaryBtn, type Toast } from '../trainingUi';
+import { Modal, inputCls, secondaryBtn, type Toast } from '../trainingUi';
+import { apiError, downloadFile } from '../trainingHelpers';
 
 interface Props { readonly batchId: number; readonly onClose: () => void; readonly notify: (t: Toast) => void }
 

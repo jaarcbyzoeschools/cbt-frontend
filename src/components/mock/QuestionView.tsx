@@ -4,7 +4,8 @@ import { ChevronLeft, ChevronRight, Flag } from 'lucide-react';
 import type { AnswerOption, Question } from '../../types/exam';
 import { OPTION_KEYS } from '../../types/exam';
 import { QuestionStem } from '../question/QuestionStem';
-import { OptionBody, optionImage } from '../question/OptionBody';
+import { OptionBody } from '../question/OptionBody';
+import { optionImage } from '../question/optionImage';
 
 interface Props {
   readonly question : Question;

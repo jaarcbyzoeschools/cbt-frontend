@@ -9,7 +9,6 @@ interface Props {
   readonly disabled?: boolean;
 }
 
-export const reasonOk = (v: string): boolean => v.trim().length >= 3;
 
 export function ReasonField({ value, onChange, disabled = false }: Props): React.JSX.Element {
   return (

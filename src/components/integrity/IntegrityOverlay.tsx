@@ -10,13 +10,18 @@
 import React from 'react';
 import { AlertOctagon, Lock, Maximize, ShieldAlert } from 'lucide-react';
 import type { IntegrityOverlayKind, IntegrityState } from '../../types/integrity';
+import type { MockTimeSync } from '../../types/mock';
 import { formatAway } from './formatAway';
+import { useSecondsFrom } from '../../hooks/useSecondsFrom';
 
 interface Props {
   readonly kind        : IntegrityOverlayKind;
   readonly state       : IntegrityState;
   readonly lastAway    : number;
-  readonly secondsLeft : number | null;
+  /** Seconds left, when the page already keeps a ticking count… */
+  readonly secondsLeft?: number | null;
+  /** …or the server time check, and the lock screen ticks by itself. */
+  readonly timeSync?   : MockTimeSync | null;
   readonly onReturn    : () => void;
   readonly onFullscreen: () => void;
 }
@@ -29,8 +34,9 @@ const Shell = ({ tone, children }: { readonly tone: string; readonly children: R
 
 const bigBtn = 'inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-3.5 text-lg font-bold transition-colors';
 
-export function IntegrityOverlay({ kind, state, lastAway, secondsLeft, onReturn, onFullscreen }: Props): React.JSX.Element | null {
+export function IntegrityOverlay({ kind, state, lastAway, secondsLeft, timeSync, onReturn, onFullscreen }: Props): React.JSX.Element | null {
   if (kind === null) return null;
+  if (kind === 'locked') return <LockedScreen state={state} lastAway={lastAway} secondsLeft={secondsLeft ?? null} timeSync={timeSync ?? null} />;
   const limit = state.switch_limit;
   const left  = limit > 0 ? Math.max(0, limit - state.tab_switches) : null;
 
@@ -63,26 +69,6 @@ export function IntegrityOverlay({ kind, state, lastAway, secondsLeft, onReturn,
     );
   }
 
-  if (kind === 'locked') {
-    const timeUp = secondsLeft !== null && secondsLeft <= 0;
-    return (
-      <Shell tone="bg-[#450A0A]/85">
-        <Lock size={48} className="mx-auto text-[#B91C1C]" />
-        <h2 className="text-2xl font-bold text-[#7F1D1D]">Your exam is locked</h2>
-        <p className="text-base text-[#475569]">
-          {state.lock_reason === 'away'
-            ? <>You stayed away from the exam for <b>{formatAway(Math.max(state.longest_away_seconds, lastAway))}</b> (the limit is {formatAway(state.away_limit)}).</>
-            : <>You left the exam <b>{state.tab_switches}</b> times
-                {state.away_seconds > 0 && <> (away for {formatAway(state.away_seconds)} in total)</>}.</>}
-        </p>
-        <p className="rounded-2xl bg-[#FEF2F2] px-4 py-3 text-lg font-bold text-[#991B1B]">
-          {timeUp ? 'Time is up. The invigilator will submit your exam.' : 'Please raise your hand and call the invigilator.'}
-        </p>
-        <p className="text-sm text-[#64748B]">Your answers are saved. The clock is still running. This screen opens by itself once you are unlocked.</p>
-      </Shell>
-    );
-  }
-
   // 'left'
   return (
     <Shell tone="bg-[#7F1D1D]/85">
@@ -105,4 +91,34 @@ export function IntegrityOverlay({ kind, state, lastAway, secondsLeft, onReturn,
       </button>
     </Shell>
   );
+}
+
+interface LockedProps {
+  readonly state      : IntegrityState;
+  readonly lastAway   : number;
+  readonly secondsLeft: number | null;
+  readonly timeSync   : MockTimeSync | null;
+}
+
+/** "Exam locked": says "Time is up" once the clock runs out, even while nothing else redraws. */
+function LockedScreen({ state, lastAway, secondsLeft, timeSync }: LockedProps): React.JSX.Element {
+  const ticking = useSecondsFrom(timeSync);
+  const left = timeSync !== null ? ticking : secondsLeft;
+  const timeUp = left !== null && left <= 0;
+    return (
+      <Shell tone="bg-[#450A0A]/85">
+        <Lock size={48} className="mx-auto text-[#B91C1C]" />
+        <h2 className="text-2xl font-bold text-[#7F1D1D]">Your exam is locked</h2>
+        <p className="text-base text-[#475569]">
+          {state.lock_reason === 'away'
+            ? <>You stayed away from the exam for <b>{formatAway(Math.max(state.longest_away_seconds, lastAway))}</b> (the limit is {formatAway(state.away_limit)}).</>
+            : <>You left the exam <b>{state.tab_switches}</b> times
+                {state.away_seconds > 0 && <> (away for {formatAway(state.away_seconds)} in total)</>}.</>}
+        </p>
+        <p className="rounded-2xl bg-[#FEF2F2] px-4 py-3 text-lg font-bold text-[#991B1B]">
+          {timeUp ? 'Time is up. The invigilator will submit your exam.' : 'Please raise your hand and call the invigilator.'}
+        </p>
+        <p className="text-sm text-[#64748B]">Your answers are saved. The clock is still running. This screen opens by itself once you are unlocked.</p>
+      </Shell>
+    );
 }

@@ -19,6 +19,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { useLatest } from './useLatest';
 
 import axiosInstance       from '../api/axiosInstance';
 import { useLocalStorage } from './useLocalStorage';
@@ -262,8 +263,7 @@ export function useExamSession({
 
   // Always the latest answers — used by submit, so a submit fired by
   // the timer never sends an out-of-date copy.
-  const answersRef = useRef<AnswerMap>(answers);
-  answersRef.current = answers;
+  const answersRef = useLatest<AnswerMap>(answers);
 
   const [timeSync, setTimeSync] = useState<TimeSync | null>(null);
   const timeSyncStoppedRef = useRef<boolean>(false);
@@ -659,7 +659,7 @@ export function useExamSession({
       setIsSubmitting(false);
       isSubmittingRef.current = false;
     }
-  }, [examId, isSubmitted, clearSession]);
+  }, [examId, isSubmitted, clearSession, answersRef]);
 
 
   // ================================================================

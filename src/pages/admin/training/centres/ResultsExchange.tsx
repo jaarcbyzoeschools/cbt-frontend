@@ -2,7 +2,8 @@
 // and see both together.
 import React, { useState } from 'react';
 import { FileDown, FileUp, Loader2, Users } from 'lucide-react';
-import { apiError, secondaryBtn, type Toast } from '../trainingUi';
+import { secondaryBtn, type Toast } from '../trainingUi';
+import { apiError } from '../trainingHelpers';
 import { exportCentreFile, pickJsonFile, postCentreFile } from './centreFiles';
 import { CombinedResultsModal } from './CombinedResultsModal';
 

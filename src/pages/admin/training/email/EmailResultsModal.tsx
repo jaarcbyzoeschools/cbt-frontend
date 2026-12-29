@@ -1,7 +1,7 @@
 // Email every candidate their Statement of Result, and see who has it.
 import React, { useMemo, useState } from 'react';
 import { AlertCircle, Loader2, Mail, RefreshCw, Send } from 'lucide-react';
-import { useAuth } from '../../../../context/AuthContext';
+import { useAuth } from '../../../../context/useAuth';
 import { Modal, primaryBtn, secondaryBtn, type Toast } from '../trainingUi';
 import type { EmailKind, EmailRow, EmailState } from '../../../../types/resultEmail';
 import { useBatchEmails } from './useBatchEmails';

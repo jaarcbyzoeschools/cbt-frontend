@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { Award, Download, Loader2 } from 'lucide-react';
 import type { MockResultSummary } from '../../types/mock';
-import { apiErrorFromBlob, downloadFile } from '../admin/training/trainingUi';
+import { apiErrorFromBlob, downloadFile } from '../admin/training/trainingHelpers';
 
 export function MockLobbyResult({ result }: { readonly result: MockResultSummary }): React.JSX.Element {
   const [busy, setBusy] = useState<boolean>(false);

@@ -59,8 +59,8 @@ import type {
 }                                  from '../../types/exam';
 import { maskPin }                 from '../../utils/pinFormatter';
 import { useCurriculumConstraint } from '../../hooks/useCurriculumConstraint';
-import { useBranchContext }        from '../../../components/layout/StaffSidebar';
-import { useAuth }                 from '../../context/AuthContext';
+import { useBranchContext } from '../../../components/layout/branchContext';
+import { useAuth } from '../../context/useAuth';
 import StudentResultModal          from './StudentResultModal';
 
 
@@ -1257,6 +1257,9 @@ export default function StudentEnrolmentPage(): React.JSX.Element {
       active : filterActive  || undefined,
       search : searchQuery   || undefined,
     });
+  // searchQuery left out on purpose: typing searches through
+  // handleSearchChange (with a short delay), not on every key here.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fetchStudents, filterClassId, filterDeptId, filterActive, role]);
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>): void => {

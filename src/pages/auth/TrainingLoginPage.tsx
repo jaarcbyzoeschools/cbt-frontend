@@ -15,7 +15,7 @@ import { useNavigate } from 'react-router-dom';
 import { AlertCircle, CheckCircle, GraduationCap, KeyRound, Loader2, RefreshCw } from 'lucide-react';
 
 import axiosInstance from '../../api/axiosInstance';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../context/useAuth';
 import type { Student } from '../../types/auth';
 import { isCandidate, TRAINING_LOBBY_PATH } from '../../utils/participant';
 

@@ -5,9 +5,8 @@ import { MoveCandidatesModal } from '../move/MoveCandidatesModal';
 import { SeatsChip } from '../centres/SeatsChip';
 import { CandidateExchange } from '../centres/CandidateExchange';
 import type { MockAdminCandidate, MockPoolSubject } from '../../../../types/mock';
-import {
-  apiErrorFromBlob, downloadFile, inputCls, primaryBtn, secondaryBtn, type Toast,
-} from '../trainingUi';
+import { inputCls, primaryBtn, secondaryBtn, type Toast } from '../trainingUi';
+import { apiErrorFromBlob, downloadFile } from '../trainingHelpers';
 import { AddMockCandidateModal } from './AddMockCandidateModal';
 import { CandidateSubjectsModal } from './CandidateSubjectsModal';
 import { EditMockCandidateModal } from './EditMockCandidateModal';

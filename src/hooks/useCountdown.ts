@@ -158,7 +158,7 @@ export function useCountdown({
   // Records the Date.now() value at the start of each interval
   // tick so drift correction can calculate how many seconds
   // actually elapsed rather than assuming exactly 1 per tick.
-  const lastTickRef = useRef<number>(Date.now());
+  const lastTickRef = useRef<number>(0);   // set when the timer starts
 
   // ── onExpire ref ──────────────────────────────────────────────
   // Storing onExpire in a ref means the interval callback always

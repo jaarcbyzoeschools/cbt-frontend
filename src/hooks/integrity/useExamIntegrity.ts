@@ -14,6 +14,7 @@
 // ================================================================
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useLatest } from '../useLatest';
 import axiosInstance from '../../api/axiosInstance';
 import type { IntegrityEndpoints, IntegrityOverlayKind, IntegrityState } from '../../types/integrity';
 import { enterFullscreen, fullscreenSupported, isFullscreen } from './fullscreen';
@@ -61,10 +62,8 @@ export function useExamIntegrity({ active, endpoints, onSubmittedByStaff }: Opti
   const [overlay, setOverlay] = useState<IntegrityOverlayKind>(null);
   const [lastAway, setLastAway] = useState<number>(0);
   const leftAt   = useRef<number | null>(null);
-  const stateRef = useRef<IntegrityState>(EMPTY);
-  stateRef.current = state;
-  const staffRef = useRef(onSubmittedByStaff);
-  staffRef.current = onSubmittedByStaff;
+  const stateRef = useLatest<IntegrityState>(state);
+  const staffRef = useLatest(onSubmittedByStaff);
 
   const apply = useCallback((data: unknown): IntegrityState => {
     const next = readState(data, stateRef.current);
@@ -72,7 +71,7 @@ export function useExamIntegrity({ active, endpoints, onSubmittedByStaff }: Opti
     setState(next);
     if (next.status === 'submitted') staffRef.current();
     return next;
-  }, []);
+  }, [staffRef, stateRef]);
 
   const send = useCallback(async (url: string): Promise<IntegrityState | null> => {
     try { return apply((await axiosInstance.patch<unknown>(url)).data); }
@@ -109,7 +108,7 @@ export function useExamIntegrity({ active, endpoints, onSubmittedByStaff }: Opti
     };
     document.addEventListener('visibilitychange', onVisibility);
     return (): void => { document.removeEventListener('visibilitychange', onVisibility); };
-  }, [active, endpoints.leave, endpoints.back, send]);
+  }, [active, endpoints.leave, endpoints.back, send, stateRef]);
 
   // Leaving full screen (Esc): warn and record, never counts.
   useEffect((): (() => void) => {
@@ -137,11 +136,11 @@ export function useExamIntegrity({ active, endpoints, onSubmittedByStaff }: Opti
   const dismiss = useCallback((): void => {
     setOverlay(stateRef.current.locked ? 'locked' : null);
     if (fullscreenSupported() && !isFullscreen()) void enterFullscreen();
-  }, []);
+  }, [stateRef]);
 
   const goFullscreen = useCallback((): void => {
     void enterFullscreen().then((): void => { setOverlay(stateRef.current.locked ? 'locked' : null); });
-  }, []);
+  }, [stateRef]);
 
   return { state, overlay: active ? overlay : null, lastAway, dismiss, goFullscreen };
 }

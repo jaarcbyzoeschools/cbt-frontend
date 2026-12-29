@@ -2,7 +2,8 @@
 import React, { useRef, useState } from 'react';
 import { Download, FileSpreadsheet, Loader2, Upload } from 'lucide-react';
 import axiosInstance from '../../../../api/axiosInstance';
-import { apiError, apiErrorFromBlob, downloadFile, Modal, secondaryBtn, type Toast } from '../trainingUi';
+import { Modal, secondaryBtn, type Toast } from '../trainingUi';
+import { apiError, apiErrorFromBlob, downloadFile } from '../trainingHelpers';
 
 interface Props {
   readonly batchId : number;

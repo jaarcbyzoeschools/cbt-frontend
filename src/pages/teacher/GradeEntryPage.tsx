@@ -58,9 +58,9 @@ import {
 }                        from 'lucide-react';
 
 import axiosInstance               from '../../api/axiosInstance';
-import { useAuth }                 from '../../context/AuthContext';
+import { useAuth } from '../../context/useAuth';
 import { useCurriculumConstraint } from '../../hooks/useCurriculumConstraint';
-import { useBranchContext }        from '../../../components/layout/StaffSidebar';
+import { useBranchContext } from '../../../components/layout/branchContext';
 import type {
   ClassLevel,
   Department,

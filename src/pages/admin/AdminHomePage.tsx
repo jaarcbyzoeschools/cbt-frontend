@@ -30,7 +30,7 @@ import {
 }                                                   from 'lucide-react';
 
 import axiosInstance from '../../api/axiosInstance';
-import { useAuth }   from '../../context/AuthContext';
+import { useAuth } from '../../context/useAuth';
 import type { Branch, ManualScoreEntry } from '../../types/exam';
 
 // ================================================================
@@ -460,6 +460,7 @@ const [showApprovals, setShowApprovals] = useState<boolean>(false);
 
   // ── Fetch ────────────────────────────────────────────────────
 
+  const myBranchId = staffUser?.branch_id;
   const fetchData = useCallback(async (): Promise<void> => {
     setIsLoading(true);
     setError(null);
@@ -471,10 +472,10 @@ const [showApprovals, setShowApprovals] = useState<boolean>(false);
       if (teacherRes.data.success) setTeachers(teacherRes.data.teachers);
       if (
         branchRes.data.success &&
-        staffUser?.branch_id !== null &&
-        staffUser?.branch_id !== undefined
+        myBranchId !== null &&
+        myBranchId !== undefined
       ) {
-        const myBranch = branchRes.data.branches.find((b) => b.id === staffUser.branch_id);
+        const myBranch = branchRes.data.branches.find((b) => b.id === myBranchId);
         setBranchInfo(myBranch ?? null);
       }
       setLastUpdated(new Date());
@@ -483,7 +484,7 @@ const [showApprovals, setShowApprovals] = useState<boolean>(false);
     } finally {
       setIsLoading(false);
     }
-  }, [staffUser?.branch_id]);
+  }, [myBranchId]);
 
   useEffect((): void => { void fetchData(); }, [fetchData]);
 

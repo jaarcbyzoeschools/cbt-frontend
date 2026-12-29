@@ -3,7 +3,8 @@ import React, { useState } from 'react';
 import { Loader2, Save } from 'lucide-react';
 import axiosInstance from '../../../../api/axiosInstance';
 import type { TrainingBatch } from '../../../../types/training';
-import { Field, Modal, Toggle, apiError, inputCls, primaryBtn, secondaryBtn, type Toast } from '../trainingUi';
+import { Field, Modal, Toggle, inputCls, primaryBtn, secondaryBtn, type Toast } from '../trainingUi';
+import { apiError } from '../trainingHelpers';
 
 interface Props {
   readonly batch  : TrainingBatch;

@@ -3,7 +3,8 @@ import React, { useState } from 'react';
 import { AlertCircle, Loader2 } from 'lucide-react';
 import axiosInstance from '../../../../api/axiosInstance';
 import type { MockPoolSubject } from '../../../../types/mock';
-import { apiError, Field, inputCls, Modal, primaryBtn, secondaryBtn, Toggle, type Toast } from '../trainingUi';
+import { Field, inputCls, Modal, primaryBtn, secondaryBtn, Toggle, type Toast } from '../trainingUi';
+import { apiError } from '../trainingHelpers';
 
 interface Props {
   readonly subject : MockPoolSubject;

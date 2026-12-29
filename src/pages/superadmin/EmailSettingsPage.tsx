@@ -15,7 +15,12 @@ import { MessageCard } from './emailSettings/MessageCard';
 const BLANK: EmailAccount = {
   label: '', is_default: false, host: '', port: 465, secure: true, user: '', password: '', from_name: '', from_email: '', daily_limit: 450,
 };
-const strip = (list: EmailAccount[]): string => JSON.stringify(list.map(({ password, has_password, password_unreadable, ready, ...a }) => a));
+// What can be compared to spot unsaved changes (no passwords or status flags).
+const strip = (list: EmailAccount[]): string => JSON.stringify(list.map((a) => {
+  const rest: Partial<EmailAccount> = { ...a };
+  delete rest.password; delete rest.has_password; delete rest.password_unreadable; delete rest.ready;
+  return rest;
+}));
 
 export default function EmailSettingsPage(): React.JSX.Element {
   const { saved, error, save, test } = useEmailSettings();

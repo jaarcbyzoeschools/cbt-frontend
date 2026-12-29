@@ -6,7 +6,8 @@
 //  Ignored while typing in a box or holding Ctrl / Alt / ⌘.
 // ================================================================
 
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
+import { useLatest } from './useLatest';
 import type { AnswerOption } from '../types/exam';
 
 export interface ExamShortcutHandlers {
@@ -26,8 +27,7 @@ function isTyping(target: EventTarget | null): boolean {
 
 export function useExamShortcuts(enabled: boolean, handlers: ExamShortcutHandlers): void {
   // Latest handlers without re-adding the listener on every render.
-  const ref = useRef<ExamShortcutHandlers>(handlers);
-  ref.current = handlers;
+  const ref = useLatest<ExamShortcutHandlers>(handlers);
 
   useEffect((): (() => void) => {
     if (!enabled) return (): void => { /* off */ };
@@ -47,13 +47,12 @@ export function useExamShortcuts(enabled: boolean, handlers: ExamShortcutHandler
     };
     window.addEventListener('keydown', onKey);
     return (): void => { window.removeEventListener('keydown', onKey); };
-  }, [enabled]);
+  }, [enabled, ref]);
 }
 
 /** Y = yes, N / Esc = no — for the "submit now?" dialog. */
 export function useConfirmKeys(active: boolean, onYes: () => void, onNo: () => void): void {
-  const ref = useRef({ onYes, onNo });
-  ref.current = { onYes, onNo };
+  const ref = useLatest({ onYes, onNo });
   useEffect((): (() => void) => {
     if (!active) return (): void => { /* off */ };
     const onKey = (e: KeyboardEvent): void => {
@@ -64,5 +63,5 @@ export function useConfirmKeys(active: boolean, onYes: () => void, onNo: () => v
     };
     window.addEventListener('keydown', onKey);
     return (): void => { window.removeEventListener('keydown', onKey); };
-  }, [active]);
+  }, [active, ref]);
 }

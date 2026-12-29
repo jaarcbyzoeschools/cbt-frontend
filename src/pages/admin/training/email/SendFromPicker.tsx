@@ -3,7 +3,8 @@ import React, { useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import axiosInstance from '../../../../api/axiosInstance';
 import type { BatchEmails } from '../../../../types/resultEmail';
-import { apiError, type Toast } from '../trainingUi';
+import { type Toast } from '../trainingUi';
+import { apiError } from '../trainingHelpers';
 
 interface Props {
   readonly batchId : number;

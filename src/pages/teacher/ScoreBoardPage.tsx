@@ -42,8 +42,8 @@ import {
 } from "lucide-react";
 
 import axiosInstance from "../../api/axiosInstance";
-import { useAuth } from "../../context/AuthContext";
-import { useBranchContext } from "../../../components/layout/StaffSidebar";
+import { useAuth } from "../../context/useAuth";
+import { useBranchContext } from "../../../components/layout/branchContext";
 import type {
   ClassLevel,
   Department,
@@ -932,13 +932,13 @@ export default function ScoreboardPage(): React.JSX.Element {
     void load();
   }, [isRestrictedTeacher]);
 
+  // Load when the page opens and whenever a filter changes. (There
+  // was also a separate "on open" effect, so results loaded twice.)
+  // Typing in search is left out on purpose: it has its own delay.
   useEffect((): void => {
     void fetchResults(filters);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect((): void => {
-    void fetchResults(filters);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
-    // eslint-disable-line react-hooks/exhaustive-deps
     filters.classId,
     filters.deptId,
     filters.examId,

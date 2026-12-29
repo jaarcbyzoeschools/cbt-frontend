@@ -54,7 +54,7 @@ import { AwayLimitSelect } from '../../components/integrity/AwayLimitSelect';
 import { BankPreviewModal } from '../../components/question/bank/BankPreviewModal';
 import { BankViewerModal } from '../../components/question/bank/BankViewerModal';
 import axiosInstance               from '../../api/axiosInstance';
-import { useAuth }                 from '../../context/AuthContext';
+import { useAuth } from '../../context/useAuth';
 import { useCurriculumConstraint } from '../../hooks/useCurriculumConstraint';
 import type {
   ClassLevel,

@@ -3,7 +3,8 @@ import React, { useState } from 'react';
 import { AlertTriangle, CheckCircle2, Loader2, Lock, PlayCircle } from 'lucide-react';
 import axiosInstance from '../../../../api/axiosInstance';
 import type { MockReadiness } from '../../../../types/mock';
-import { apiError, primaryBtn, secondaryBtn, type Toast } from '../trainingUi';
+import { primaryBtn, secondaryBtn, type Toast } from '../trainingUi';
+import { apiError } from '../trainingHelpers';
 import { closedMessage } from '../../../../components/resets/stillWriting';
 
 interface Props {

@@ -2,7 +2,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import axiosInstance from '../../../../../api/axiosInstance';
 import type { PracticeOverview } from '../../../../../types/practice';
-import { apiError, type Toast } from '../../trainingUi';
+import { type Toast } from '../../trainingUi';
+import { apiError } from '../../trainingHelpers';
 
 export function usePracticeAdmin(batchId: number, notify: (t: Toast) => void) {
   const url = `/api/mock/batches/${batchId}/practice`;

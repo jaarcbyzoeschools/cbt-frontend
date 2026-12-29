@@ -11,7 +11,7 @@
 //  class and arm as two separate pieces of text.
 // ================================================================
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import {
   BookOpen,
@@ -37,7 +37,7 @@ import {
 } from "lucide-react";
 
 import axiosInstance from "../../api/axiosInstance";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/useAuth";
 import type { Exam } from "../../types/exam";
 import { formatDuration } from "../../utils/timeFormatter";
 
@@ -364,6 +364,11 @@ export default function StudentLobbyPage(): React.JSX.Element {
   const { student, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  // Came here straight after finishing an exam? Read once when the
+  // page opens (a ref read while drawing would not redraw the page).
+  const [hasCompletedAtLeastOne] = useState<boolean>(
+    (): boolean => (location.state as LobbyLocationState | null)?.examCompleted === true,
+  );
 
   const [activeTab, setActiveTab] = useState<LobbyTab>("exams");
 
@@ -385,7 +390,6 @@ export default function StudentLobbyPage(): React.JSX.Element {
   const [armName, setArmName] = useState<string | null>(null);
   const [photoPath, setPhotoPath] = useState<string | null>(null);
 
-  const hasCompletedAtLeastOneRef = useRef<boolean>(false);
 
   // ── Fetch my own profile (for arm + photo) ─────────────────────
 
@@ -455,7 +459,6 @@ export default function StudentLobbyPage(): React.JSX.Element {
   useEffect((): void => {
     const state = location.state as LobbyLocationState | null;
     if (state?.examCompleted === true) {
-      hasCompletedAtLeastOneRef.current = true;
       navigate("/student/lobby", { replace: true, state: null });
       void fetchExams();
       setResultsFetched(false);
@@ -468,12 +471,12 @@ export default function StudentLobbyPage(): React.JSX.Element {
     !isLoading &&
     exams.length === 0 &&
     error === null &&
-    hasCompletedAtLeastOneRef.current;
+    hasCompletedAtLeastOne;
   const showNoExams =
     !isLoading &&
     exams.length === 0 &&
     error === null &&
-    !hasCompletedAtLeastOneRef.current;
+    !hasCompletedAtLeastOne;
   const firstName = student?.full_name.split(" ")[0] ?? "Student";
   const resultsVisible = resultsData?.results_visible ?? false;
 

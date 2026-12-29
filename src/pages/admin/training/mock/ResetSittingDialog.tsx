@@ -4,8 +4,10 @@ import React, { useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import axiosInstance from '../../../../api/axiosInstance';
 import type { MockAdminCandidate } from '../../../../types/mock';
-import { Modal, apiError, secondaryBtn, type Toast } from '../trainingUi';
-import { ReasonField, reasonOk } from '../../../../components/resets/ReasonField';
+import { Modal, secondaryBtn, type Toast } from '../trainingUi';
+import { apiError } from '../trainingHelpers';
+import { ReasonField } from '../../../../components/resets/ReasonField';
+import { reasonOk } from '../../../../components/resets/reasonOk';
 
 interface Props {
   readonly candidate: MockAdminCandidate;

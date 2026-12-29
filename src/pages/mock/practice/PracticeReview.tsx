@@ -6,7 +6,8 @@ import type { MockRoomSubject } from '../../../types/mock';
 import type { PracticeResult } from '../../../types/practice';
 import { OPTION_KEYS } from '../../../types/exam';
 import { QuestionStem } from '../../../components/question/QuestionStem';
-import { OptionBody, optionImage } from '../../../components/question/OptionBody';
+import { OptionBody } from '../../../components/question/OptionBody';
+import { optionImage } from '../../../components/question/optionImage';
 
 interface Props {
   readonly result : PracticeResult;

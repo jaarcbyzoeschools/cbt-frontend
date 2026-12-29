@@ -31,7 +31,7 @@ import {
   X,
 } from 'lucide-react';
 
-import { useAuth } from '../../src/context/AuthContext';
+import { useAuth } from '../../src/context/useAuth';
 import axiosInstance from '../../src/api/axiosInstance';
 
 

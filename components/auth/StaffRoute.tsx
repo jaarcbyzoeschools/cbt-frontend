@@ -38,7 +38,7 @@
 
 import React from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
-import {useAuth} from "../../src/context/AuthContext"
+import { useAuth } from "../../src/context/useAuth";
 
 
 // ── FULL-SCREEN LOADER ───────────────────────────────────────────

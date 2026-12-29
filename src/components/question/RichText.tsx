@@ -9,28 +9,8 @@ import katex from 'katex';
 import 'katex/contrib/mhchem';
 import 'katex/dist/katex.min.css';
 
-type Part = { readonly math: boolean; readonly text: string };
+import { splitMath, type Part } from './splitMath';
 
-export function splitMath(text: string): Part[] {
-  const parts: Part[] = [];
-  let buf = '';
-  let math = false;
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i];
-    if (ch === '\\' && text[i + 1] === '$') { buf += '$'; i++; continue; }
-    if (ch === '$') {
-      if (buf !== '') parts.push({ math, text: buf });
-      buf = '';
-      math = !math;
-      continue;
-    }
-    buf += ch;
-  }
-  // An unclosed $ is shown as written.
-  if (math) parts.push({ math: false, text: `$${buf}` });
-  else if (buf !== '') parts.push({ math: false, text: buf });
-  return parts;
-}
 
 function toHtml(tex: string): string {
   return katex.renderToString(tex, { throwOnError: false, output: 'html', strict: false });

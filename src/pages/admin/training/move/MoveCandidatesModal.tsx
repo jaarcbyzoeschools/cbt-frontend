@@ -3,7 +3,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AlertCircle, ArrowRightLeft, Loader2, Search } from 'lucide-react';
 import axiosInstance from '../../../../api/axiosInstance';
-import { Field, Modal, apiError, inputCls, primaryBtn, secondaryBtn, type Toast } from '../trainingUi';
+import { Field, Modal, inputCls, primaryBtn, secondaryBtn, type Toast } from '../trainingUi';
+import { apiError } from '../trainingHelpers';
 
 export interface MovableCandidate {
   readonly id       : number;

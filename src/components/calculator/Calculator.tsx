@@ -5,6 +5,7 @@
 // ================================================================
 
 import React, { useEffect, useRef, useState } from 'react';
+import { useLatest } from '../../hooks/useLatest';
 import { GripHorizontal, X } from 'lucide-react';
 import { INITIAL, keyFor, press, type CalcKey, type CalcState } from './calcEngine';
 
@@ -29,8 +30,7 @@ export function Calculator({ onClose }: { readonly onClose: () => void }): React
     x: Math.max(8, window.innerWidth - 300), y: Math.max(8, window.innerHeight - 470),
   }));
   const drag = useRef<{ dx: number; dy: number } | null>(null);
-  const closeRef = useRef(onClose);
-  closeRef.current = onClose;
+  const closeRef = useLatest(onClose);
 
   const hit = (k: CalcKey): void => setState((s) => press(s, k));
 
@@ -43,7 +43,7 @@ export function Calculator({ onClose }: { readonly onClose: () => void }): React
     };
     window.addEventListener('keydown', onKey, true);
     return (): void => { window.removeEventListener('keydown', onKey, true); };
-  }, []);
+  }, [closeRef]);
 
   const onDown = (e: React.PointerEvent): void => {
     drag.current = { dx: e.clientX - pos.x, dy: e.clientY - pos.y };

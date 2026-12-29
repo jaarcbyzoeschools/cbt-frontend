@@ -5,7 +5,8 @@ import { EmailResultsModal } from '../email/EmailResultsModal';
 import { ResultsExchange } from '../centres/ResultsExchange';
 import axiosInstance from '../../../../api/axiosInstance';
 import type { MockResultsResponse } from '../../../../types/mock';
-import { apiError, apiErrorFromBlob, downloadFile, ordinal, secondaryBtn, type Toast } from '../trainingUi';
+import { secondaryBtn, type Toast } from '../trainingUi';
+import { apiError, apiErrorFromBlob, downloadFile, ordinal } from '../trainingHelpers';
 import { RetakeBadge } from '../../../../components/resets/RetakeBadge';
 
 interface Props { readonly batchId: number; readonly notify: (t: Toast) => void }

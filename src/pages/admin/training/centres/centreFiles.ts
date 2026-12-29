@@ -1,6 +1,6 @@
 // Export a centre file (download) and read one to import.
 import axiosInstance from '../../../../api/axiosInstance';
-import { apiErrorFromBlob, downloadFile } from '../trainingUi';
+import { apiErrorFromBlob, downloadFile } from '../trainingHelpers';
 
 export async function exportCentreFile(url: string, fallbackName: string): Promise<string | null> {
   try { await downloadFile(url, fallbackName); return null; }

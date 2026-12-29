@@ -59,25 +59,8 @@ import type {
   TrainingCandidate,
   TrainingPaper,
 } from '../../../types/training';
-import {
-  apiError,
-  apiErrorFromBlob,
-  ConfirmDialog,
-  dangerIconBtn,
-  downloadFile,
-  Field,
-  formatDate,
-  GradeBadge,
-  iconBtn,
-  inputCls,
-  Modal,
-  ordinal,
-  primaryBtn,
-  secondaryBtn,
-  type Toast,
-  ToastNotification,
-  Toggle,
-} from './trainingUi';
+import { ConfirmDialog, dangerIconBtn, Field, GradeBadge, iconBtn, inputCls, Modal, primaryBtn, secondaryBtn, type Toast, ToastNotification, Toggle } from './trainingUi';
+import { apiError, apiErrorFromBlob, downloadFile, formatDate, ordinal } from './trainingHelpers';
 import { RetakePaperModal } from './RetakePaperModal';
 import { RetakeBadge } from '../../../components/resets/RetakeBadge';
 import { BankViewerModal } from '../../../components/question/bank/BankViewerModal';

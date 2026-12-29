@@ -35,7 +35,7 @@ import {
 }                                                   from 'lucide-react';
 
 import axiosInstance                             from '../../api/axiosInstance';
-import { useAuth }                               from '../../context/AuthContext';
+import { useAuth } from '../../context/useAuth';
 import { getScoreColour, formatScorePercentage } from '../../utils/scoreColour';
 import { formatDuration, formatRelativeTime }    from '../../utils/timeFormatter';
 import type { TeacherSubjectAssignment }         from '../../types/exam';

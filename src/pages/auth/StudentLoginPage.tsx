@@ -30,7 +30,7 @@ import {
 }                                   from 'lucide-react';
 
 import axiosInstance                from '../../api/axiosInstance';
-import { useAuth }                  from '../../context/AuthContext';
+import { useAuth } from '../../context/useAuth';
 import type { StudentLoginResponse } from '../../types/auth';
 import {
   sanitisePin,

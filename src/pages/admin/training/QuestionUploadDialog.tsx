@@ -6,7 +6,8 @@ import { describeProblems, uploadQuestionBank, type QuestionBankUploadResult, ty
 import { QuestionUploadFields } from '../../../components/question/QuestionUploadFields';
 import { UploadStageText } from '../../../components/question/UploadStageText';
 import { BankPreviewModal } from '../../../components/question/bank/BankPreviewModal';
-import { apiError, Modal, primaryBtn, secondaryBtn } from './trainingUi';
+import { Modal, primaryBtn, secondaryBtn } from './trainingUi';
+import { apiError } from './trainingHelpers';
 
 interface Props {
   readonly examId : number;

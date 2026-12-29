@@ -35,8 +35,8 @@ import {
 
 import axiosInstance               from '../../api/axiosInstance';
 import { useCurriculumConstraint } from '../../hooks/useCurriculumConstraint';
-import { useBranchContext }        from '../../../components/layout/StaffSidebar';
-import { useAuth }                 from '../../context/AuthContext';
+import { useBranchContext } from '../../../components/layout/branchContext';
+import { useAuth } from '../../context/useAuth';
 import type {
   ClassLevel,
   Department,

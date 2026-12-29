@@ -36,8 +36,9 @@ export interface MockNav {
   readonly toggleFlag   : (questionId: number) => void;
 }
 
-export function useMockNav(subjects: readonly MockRoomSubject[]): MockNav {
-  const key = useMemo((): string => mockStorageKeys.place(participantStorageTag()), []);
+/** storageKey: where the place is remembered (default: the real mock's). */
+export function useMockNav(subjects: readonly MockRoomSubject[], storageKey?: string): MockNav {
+  const key = useMemo((): string => storageKey ?? mockStorageKeys.place(participantStorageTag()), [storageKey]);
   const [place, setPlace] = useState<Place>((): Place => readPlace(key));
   const [flagged, setFlagged] = useState<Set<number>>(new Set<number>());
 

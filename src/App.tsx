@@ -141,6 +141,9 @@ const ExamRoomPage     = React.lazy(
 const MockRoomPage     = React.lazy(
   () => import('./pages/mock/MockRoomPage')
 );
+const PracticeRoomPage = React.lazy(
+  () => import('./pages/mock/practice/PracticeRoomPage')
+);
 const ResultPage       = React.lazy(
   () => import('./pages/student/ResultPage')
 );
@@ -380,6 +383,10 @@ export default function App(): React.JSX.Element {
           <Route
             path    = "/mock/exam"
             element = {<MockRoomPage />}
+          />
+          <Route
+            path    = "/mock/practice"
+            element = {<PracticeRoomPage />}
           />
           <Route
             path    = "/student/result"

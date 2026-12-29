@@ -13,6 +13,7 @@ import type { MockLobbyResponse } from '../../types/mock';
 import { apiError } from '../admin/training/trainingUi';
 import { MockLobbyAction } from './MockLobbyAction';
 import { MockLobbyResult } from './MockLobbyResult';
+import { PracticeCard } from './practice/PracticeCard';
 
 export default function MockLobby(): React.JSX.Element {
   const { logout } = useAuth();
@@ -68,6 +69,9 @@ export default function MockLobby(): React.JSX.Element {
 
         {data !== null && (
           <>
+            {data.practice != null && (data.practice.state !== 'over' || data.practice.resumable) && data.status !== 'submitted' && (
+              <PracticeCard practice={data.practice} onStart={() => { void navigate('/mock/practice'); }} />
+            )}
             <MockLobbyAction data={data} onStart={start} />
             {data.results_released && data.result !== null && data.result.results_visible && <MockLobbyResult result={data.result} />}
             {data.subjects.length > 0 && (

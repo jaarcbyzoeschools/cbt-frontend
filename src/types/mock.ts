@@ -6,6 +6,7 @@
 
 import type { PreviousAttempt } from './resets';
 import type { AnswerMap, Question, QuestionGroup, QuestionSection } from './exam';
+import type { PracticeLobby } from './practice';
 
 // ── Candidate side ──────────────────────────────────────────────
 
@@ -44,6 +45,7 @@ export interface MockLobbyResponse {
   readonly subjects        : MockSubjectInfo[];
   readonly results_released: boolean;
   readonly result          : MockResultSummary | null;
+  readonly practice?       : PracticeLobby | null;   // null: no practice round
 }
 
 export interface MockRoomSubject {

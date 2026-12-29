@@ -48,6 +48,9 @@ import { MockBatchPanel } from './mock/MockBatchPanel';
 import { EmailResultsModal } from './email/EmailResultsModal';
 import { MoveCandidatesModal } from './move/MoveCandidatesModal';
 import { ExamDateBar } from './examDate/ExamDateBar';
+import { SeatsChip } from './centres/SeatsChip';
+import { CandidateExchange } from './centres/CandidateExchange';
+import { ResultsExchange } from './centres/ResultsExchange';
 import { ExamMonitorModal } from '../../../components/integrity/ExamMonitorModal';
 import { QuestionUploadDialog } from './QuestionUploadDialog';
 import type {
@@ -591,6 +594,8 @@ function CandidatesTab({
         <button type="button" className={secondaryBtn} disabled={(candidates?.length ?? 0) === 0} onClick={() => setMoving(true)}>
           <ArrowRightLeft size={16} /> Move to another batch
         </button>
+        <CandidateExchange batchId={batch.id} notify={notify} onImported={() => void reload()} />
+        <SeatsChip batchId={batch.id} refreshKey={candidates} notify={notify} />
         {moving && candidates !== null && (
           <MoveCandidatesModal batchId={batch.id} notify={notify} onClose={() => setMoving(false)} onMoved={() => void reload()}
             candidates={candidates.map((c) => ({ id: c.id, full_name: c.full_name, login_pin: c.login_pin,
@@ -812,6 +817,7 @@ function ResultsTab({
         <button type="button" className={secondaryBtn} onClick={() => setEmailing(true)}>
           <Mail size={16} /> Email results
         </button>
+        <ResultsExchange batchId={batch.id} notify={notify} />
         {emailing && <EmailResultsModal batchId={batch.id} notify={notify} onClose={() => setEmailing(false)} />}
         <button type="button" className={secondaryBtn} disabled={busy === 'xlsx'}
           onClick={() => void download(`/api/training/batches/${batch.id}/results/export`, 'results.xlsx', 'xlsx')}>

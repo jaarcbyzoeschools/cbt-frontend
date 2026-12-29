@@ -2,6 +2,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Download, FileText, Loader2, Mail, RefreshCw } from 'lucide-react';
 import { EmailResultsModal } from '../email/EmailResultsModal';
+import { ResultsExchange } from '../centres/ResultsExchange';
 import axiosInstance from '../../../../api/axiosInstance';
 import type { MockResultsResponse } from '../../../../types/mock';
 import { apiError, apiErrorFromBlob, downloadFile, ordinal, secondaryBtn, type Toast } from '../trainingUi';
@@ -57,6 +58,7 @@ export function MockResultsTab({ batchId, notify }: Props): React.JSX.Element {
         <button type="button" className={secondaryBtn} disabled={sat.length === 0} onClick={() => setEmailing(true)}>
           <Mail size={16} /> Email results
         </button>
+        <ResultsExchange batchId={batchId} notify={notify} />
       </div>
       {emailing && <EmailResultsModal batchId={batchId} notify={notify} onClose={() => setEmailing(false)} />}
 

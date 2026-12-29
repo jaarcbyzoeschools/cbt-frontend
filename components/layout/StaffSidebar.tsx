@@ -48,6 +48,7 @@ import {
   Award,
   Laptop,
   Mail,
+  Building,
   FileText,
   MessageSquareText,
 }                              from 'lucide-react';
@@ -117,6 +118,7 @@ const NAV_SECTIONS: NavSection[] = [
       { label: 'Academic Period',         path: '/dashboard/superadmin/academic-period', icon: <Calendar size={18} /> },
       { label: 'Report Design',           path: '/dashboard/superadmin/report-design',   icon: <FileText size={18} /> },
       { label: 'Email Settings',          path: '/dashboard/superadmin/email-settings',  icon: <Mail     size={18} /> },
+      { label: 'Centre Settings',         path: '/dashboard/superadmin/centre-settings', icon: <Building size={18} /> },
     ],
   },
   {

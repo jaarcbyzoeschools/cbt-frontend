@@ -2,6 +2,8 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowRightLeft, Download, Search, UserPlus } from 'lucide-react';
 import { MoveCandidatesModal } from '../move/MoveCandidatesModal';
+import { SeatsChip } from '../centres/SeatsChip';
+import { CandidateExchange } from '../centres/CandidateExchange';
 import type { MockAdminCandidate, MockPoolSubject } from '../../../../types/mock';
 import {
   apiErrorFromBlob, downloadFile, inputCls, primaryBtn, secondaryBtn, type Toast,
@@ -54,6 +56,8 @@ export function MockCandidatesTab({ batchId, pool, candidates, notify, onChanged
         <button type="button" className={secondaryBtn} disabled={(candidates?.length ?? 0) === 0} onClick={() => setMoving(true)}>
           <ArrowRightLeft size={16} /> Move to another batch
         </button>
+        <CandidateExchange batchId={batchId} notify={notify} onImported={onChanged} />
+        <SeatsChip batchId={batchId} refreshKey={candidates} notify={notify} />
         <button type="button" className={primaryBtn} disabled={!poolReady} onClick={() => setAdding(true)}><UserPlus size={16} /> Add candidate</button>
       </div>
 

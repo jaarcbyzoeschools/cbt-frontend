@@ -8,4 +8,6 @@ export const SUBMIT_ATTEMPTS      = 3;
 export const mockStorageKeys = {
   answers: (owner: string): string => `cbt_mock_answers_${owner}`,
   place  : (owner: string): string => `cbt_mock_place_${owner}`,
+  practicePlace: (owner: string, attempt: number): string => `cbt_practice_place_${owner}_${attempt}`,
+  practiceTourSeen: (owner: string): string => `cbt_practice_tour_seen_${owner}`,
 } as const;

@@ -23,16 +23,18 @@ export function QuestionView(p: Props): React.JSX.Element {
     <div className="bg-white border border-[#D7F2E0] rounded-2xl p-5 space-y-4">
       <div className="flex items-center justify-between">
         <p className="text-[#6B8479] text-sm font-semibold">Question {p.index + 1} of {p.total}</p>
-        <button type="button" onClick={p.onFlag}
+        <button type="button" onClick={p.onFlag} data-tour="flag"
           className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold border
             ${p.flagged ? 'bg-[#FFFBEB] border-[#FCD34D] text-[#92400E]' : 'border-[#D7F2E0] text-[#6B8479] hover:bg-[#F4FBF6]'}`}>
           <Flag size={14} /> {p.flagged ? 'Flagged' : 'Flag'}
         </button>
       </div>
 
-      <QuestionStem question={p.question} className="text-[#0B1F14] text-lg leading-relaxed" />
+      <div data-tour="question">
+        <QuestionStem question={p.question} className="text-[#0B1F14] text-lg leading-relaxed" />
+      </div>
 
-      <div className="space-y-2">
+      <div className="space-y-2" data-tour="options">
         {OPTION_KEYS.map(({ key, label }) => {
           const on = p.chosen === label;
           return (
@@ -48,7 +50,7 @@ export function QuestionView(p: Props): React.JSX.Element {
         })}
       </div>
 
-      <div className="flex items-center justify-between pt-1">
+      <div className="flex items-center justify-between pt-1" data-tour="move">
         <button type="button" onClick={p.onPrev} disabled={p.index === 0}
           className="inline-flex items-center gap-1 px-4 py-2 rounded-xl border border-[#D7F2E0] text-[#3D5347] font-semibold disabled:opacity-40 hover:bg-[#F4FBF6]">
           <ChevronLeft size={16} /> Previous

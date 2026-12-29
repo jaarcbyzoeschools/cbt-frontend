@@ -14,8 +14,9 @@ import { MockResultsTab } from './MockResultsTab';
 import { MockSubjectsTab } from './MockSubjectsTab';
 import { useMockAdminData } from './useMockAdminData';
 import { LiveMonitor } from '../../../../components/integrity/LiveMonitor';
+import { MockPracticeTab } from './practice/MockPracticeTab';
 
-type MockTab = 'subjects' | 'candidates' | 'monitor' | 'results';
+type MockTab = 'subjects' | 'candidates' | 'practice' | 'monitor' | 'results';
 
 interface Props { readonly batch: TrainingBatch; readonly notify: (t: Toast) => void }
 
@@ -26,6 +27,7 @@ export function MockBatchPanel({ batch, notify }: Props): React.JSX.Element {
   const tabs: { key: MockTab; label: string; count?: number }[] = [
     { key: 'subjects',   label: 'Subjects',   count: d.pool?.length },
     { key: 'candidates', label: 'Candidates', count: d.candidates?.length },
+    { key: 'practice',   label: 'Practice' },
     { key: 'monitor',    label: 'Live monitor' },
     { key: 'results',    label: 'Results' },
   ];
@@ -57,6 +59,7 @@ export function MockBatchPanel({ batch, notify }: Props): React.JSX.Element {
           submitUrl={(ref) => `/api/mock/candidates/${ref}/staff-submit`}
           note="Submit ends the whole mock (all subjects) and marks the answers saved so far." />
       )}
+      {tab === 'practice' && <MockPracticeTab batchId={batch.id} notify={notify} />}
       {tab === 'results' && <MockResultsTab batchId={batch.id} notify={notify} />}
     </div>
   );

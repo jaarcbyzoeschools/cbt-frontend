@@ -10,9 +10,11 @@ interface Props {
   readonly submitting: boolean;
   readonly onConfirm : () => void;
   readonly onCancel  : () => void;
+  readonly title?   : string;          // default: "Submit the whole mock?"
+  readonly note?    : string;
 }
 
-export function MockSubmitDialog({ subjects, answered, submitting, onConfirm, onCancel }: Props): React.JSX.Element {
+export function MockSubmitDialog({ subjects, answered, submitting, onConfirm, onCancel, title, note }: Props): React.JSX.Element {
   const unanswered = subjects.reduce((n, s) => n + (s.questions.length - answered(s.exam_id)), 0);
   useConfirmKeys(!submitting, onConfirm, onCancel);   // Y = submit, N / Esc = back
   return (
@@ -20,10 +22,10 @@ export function MockSubmitDialog({ subjects, answered, submitting, onConfirm, on
       <div className="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
         <div className="flex items-center gap-2">
           <AlertTriangle size={20} className={unanswered > 0 ? 'text-[#92400E]' : 'text-[#15803D]'} />
-          <h2 className="text-[#0B1F14] text-xl font-bold">Submit the whole mock?</h2>
+          <h2 className="text-[#0B1F14] text-xl font-bold">{title ?? 'Submit the whole mock?'}</h2>
         </div>
         <p className="text-[#3D5347] text-base">
-          This submits all {subjects.length} subjects together. You cannot change anything afterwards.
+          {note ?? `This submits all ${subjects.length} subjects together. You cannot change anything afterwards.`}
         </p>
         <ul className="divide-y divide-[#D7F2E0] border border-[#D7F2E0] rounded-xl">
           {subjects.map((s) => {
